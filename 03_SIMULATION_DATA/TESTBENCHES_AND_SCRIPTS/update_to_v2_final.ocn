@@ -1,0 +1,74 @@
+procedure(vUpMos(cv name fwStr nfStr lStr)
+  let((inst cdf cbName)
+    inst = dbFindAnyInstByName(cv name)
+    when(inst
+      cdf = cdfGetInstCDF(inst) cdfgData = cdf
+      cbName = if(inst~>cellName == "nch_25od33" "tsmcN65lo_nch_25od33CB" "tsmcN65lo_pch_25od33CB")
+      cdf~>l~>value = lStr cdf~>w~>value = fwStr cdf~>fingers~>value = nfStr cdf~>simM~>value = "1"
+      errset(funcall(stringToSymbol(cbName) 'l) nil)
+      errset(funcall(stringToSymbol(cbName) 'w) nil)
+      errset(funcall(stringToSymbol(cbName) 'fingers) nil)
+      errset(funcall(stringToSymbol(cbName) 'simM) nil)
+    )
+  )
+)
+procedure(vUpRes(cv name wStr lStr)
+  let((inst cdf)
+    inst = dbFindAnyInstByName(cv name)
+    when(inst
+      cdf = cdfGetInstCDF(inst) cdfgData = cdf
+      cdf~>w~>value = wStr cdf~>l~>value = lStr cdf~>segments~>value = "1" cdf~>prl~>value = "1" cdf~>m~>value = "1"
+      errset(tsmcN65_rppolywoCB('w) nil) errset(tsmcN65_rppolywoCB('l) nil) errset(tsmcN65_rppolywoCB('prl) nil)
+    )
+  )
+)
+procedure(vUpCap(cv name ltStr wtStr mStr)
+  let((inst cdf)
+    inst = dbFindAnyInstByName(cv name)
+    when(inst
+      cdf = cdfGetInstCDF(inst) cdfgData = cdf
+      cdf~>lt~>value = ltStr cdf~>wt~>value = wtStr cdf~>mimflag~>value = "3" cdf~>total_m~>value = mStr cdf~>m~>value = mStr
+      errset(_mimcap_9m_2p0_CB('lt) nil) errset(_mimcap_9m_2p0_CB('wt) nil) errset(_mimcap_9m_2p0_CB('mimflag) nil) errset(_mimcap_9m_2p0_CB('total_m) nil)
+    )
+  )
+)
+
+; 1. Update ota_2stg_diff -> V2-Final (Av0 = 82.1 dB, UGF = 607 MHz, PM = 67.4 deg)
+cv = dbOpenCellViewByType("VGA_ECE412s" "ota_2stg_diff" "schematic" nil "a")
+vUpMos(cv "M1" "10u" "32" "700n")
+vUpMos(cv "M2" "10u" "32" "700n")
+vUpMos(cv "M3" "10u" "11" "1u")
+vUpMos(cv "M4" "10u" "11" "1u")
+vUpMos(cv "M5" "10u" "30" "600n")
+vUpMos(cv "M6" "10u" "30" "600n")
+vUpMos(cv "M7" "10u" "80" "650n")
+vUpMos(cv "M8" "10u" "80" "650n")
+vUpRes(cv "Rcm1a" "1u" "224u")
+vUpRes(cv "Rcm1b" "1u" "224u")
+vUpCap(cv "Cc_p" "26.5u" "26.5u" "1")
+vUpCap(cv "Cc_n" "26.5u" "26.5u" "1")
+e1 = schCheck(cv) printf("CHECK ota_2stg_diff: errors=%L warnings=%L\n" car(e1) cadr(e1))
+dbSave(cv) dbClose(cv)
+
+; 2. Update cmfb_ota_1stg -> V2-Final (Vout_cm = 1.6502 V, closed CM PM = 64.7 / 83.6 deg)
+cv = dbOpenCellViewByType("VGA_ECE412s" "cmfb_ota_1stg" "schematic" nil "a")
+foreach(rn '("Rload1a" "Rload1b" "Rload2a" "Rload2b") vUpRes(cv rn "1u" "278u"))
+vUpCap(cv "Ccmfb" "50u" "50u" "6")
+e2 = schCheck(cv) printf("CHECK cmfb_ota_1stg: errors=%L warnings=%L\n" car(e2) cadr(e2))
+dbSave(cv) dbClose(cv)
+
+; 3. Update ota_2stg_full -> Ccms = 11u x 11u
+cv = dbOpenCellViewByType("VGA_ECE412s" "ota_2stg_full" "schematic" nil "a")
+vUpCap(cv "Ccms_p" "11u" "11u" "1")
+vUpCap(cv "Ccms_n" "11u" "11u" "1")
+e3 = schCheck(cv) printf("CHECK ota_2stg_full: errors=%L warnings=%L\n" car(e3) cadr(e3))
+dbSave(cv) dbClose(cv)
+
+; 4. Update vga_2stg_top -> R2 = 150k (186.8u), R1 = 4.74k (5.906u for 60 dB default), C2 = 4.8u x 4.8u
+cv = dbOpenCellViewByType("VGA_ECE412s" "vga_2stg_top" "schematic" nil "a")
+foreach(rn '("R1_1p" "R1_1n" "R1_2p" "R1_2n") vUpRes(cv rn "1u" "5.906u"))
+foreach(rn '("R2_1p" "R2_1n" "R2_2p" "R2_2n") vUpRes(cv rn "1u" "186.8u"))
+foreach(cn '("C2_1p" "C2_1n" "C2_2p" "C2_2n") vUpCap(cv cn "4.8u" "4.8u" "1"))
+e4 = schCheck(cv) printf("CHECK vga_2stg_top : errors=%L warnings=%L\n" car(e4) cadr(e4))
+dbSave(cv) dbClose(cv)
+exit()

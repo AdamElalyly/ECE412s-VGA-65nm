@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 3 Walkthrough — Single-Stage CMFB OTA (+5 Bonus Points)</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">STEP 3 · +5 BONUS POINTS</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--success)] text-white">ALL SPECS PASSED</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">cmfb_ota_1stg + ota_2stg_full</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-semibold">How We Designed the Single-Stage CMFB OTA &amp; Stabilized the Closed Loop</h1>
+      <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+        100% <code>tsmcN65</code> thick-oxide NMOS + kit <code>rppolywo</code> &amp; <code>mimcap</code> · Zero ideal sources in feedback · Regulates V<sub>out,cm</sub> to 1.646 V (VDD/2 = 1.650 V).
+      </p>
+    </header>
+
+    <!-- KPI Row -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-center">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">CMFB Gain A<sub>v0</sub></div>
+        <div class="text-lg font-bold font-mono text-[var(--success)]">10.33 dB</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">Spec: 10 dB</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">CMFB GBW</div>
+        <div class="text-lg font-bold font-mono text-[var(--success)]">80.9 kHz</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">Spec: &lt; 1 MHz</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">Standalone PM</div>
+        <div class="text-lg font-bold font-mono text-[var(--success)]">107.8&deg;</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">Spec: &gt; 60&deg;</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">Closed CM PM (stb)</div>
+        <div class="text-lg font-bold font-mono text-[var(--success)]">72.4&deg;</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">84.2&deg; loaded</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">Regulated V<sub>out,cm</sub></div>
+        <div class="text-lg font-bold font-mono text-[var(--success)]">1.646 V</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">Target: 1.650 V</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">Full OTA DM GBW</div>
+        <div class="text-lg font-bold font-mono text-[var(--primary)]">596.5 MHz</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">76.5 dB · 77.2&deg;</div>
+      </div>
+    </div>
+
+    <!-- Main 2-column visual: Circuit + Polarity / Closed-Loop Lesson -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- SVG Schematic of CMFB OTA + Loop -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+        <h2 class="text-base font-semibold">Single-Stage Resistively Loaded CMFB OTA &amp; Feedback Sign Check</h2>
+        <div class="w-full overflow-x-auto bg-[var(--content)] rounded-lg border border-[var(--border)] p-3">
+          <svg viewBox="0 0 640 340" class="w-full min-w-[480px] h-auto" xmlns="http://www.w3.org/2000/svg">
+            <line x1="20" y1="24" x2="620" y2="24" stroke="var(--error)" stroke-width="2.5"/>
+            <text x="28" y="16" fill="var(--error)" font-size="12" font-family="monospace" font-weight="bold">VDD = 3.30 V</text>
+            <line x1="20" y1="320" x2="620" y2="320" stroke="var(--muted-foreground)" stroke-width="2.5"/>
+            <text x="28" y="334" fill="var(--muted-foreground)" font-size="12" font-family="monospace" font-weight="bold">GND = 0 V</text>
+
+            <!-- Left Rload1 -->
+            <line x1="150" y1="24" x2="150" y2="54" stroke="var(--foreground)" stroke-width="2"/>
+            <rect x="108" y="54" width="84" height="44" rx="6" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2"/>
+            <text x="150" y="73" text-anchor="middle" fill="var(--foreground)" font-size="11" font-weight="bold">Rload1</text>
+            <text x="150" y="88" text-anchor="middle" fill="var(--chart-2)" font-size="10" font-family="monospace">425 k&Omega; (2&times;kit)</text>
+            <line x1="150" y1="98" x2="150" y2="146" stroke="var(--foreground)" stroke-width="2"/>
+
+            <!-- Right Rload2 -->
+            <line x1="330" y1="24" x2="330" y2="54" stroke="var(--foreground)" stroke-width="2"/>
+            <rect x="288" y="54" width="84" height="44" rx="6" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2"/>
+            <text x="330" y="73" text-anchor="middle" fill="var(--foreground)" font-size="11" font-weight="bold">Rload2</text>
+            <text x="330" y="88" text-anchor="middle" fill="var(--chart-2)" font-size="10" font-family="monospace">425 k&Omega; (2&times;kit)</text>
+            <line x1="330" y1="98" x2="330" y2="146" stroke="var(--foreground)" stroke-width="2"/>
+
+            <!-- Ccmfb -->
+            <line x1="455" y1="24" x2="455" y2="56" stroke="var(--primary)" stroke-width="2"/>
+            <rect x="410" y="56" width="90" height="42" rx="6" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
+            <text x="455" y="74" text-anchor="middle" fill="var(--foreground)" font-size="11" font-weight="bold">Ccmfb</text>
+            <text x="455" y="89" text-anchor="middle" fill="var(--primary)" font-size="10" font-family="monospace">15.2 pF (3&times;mim)</text>
+            <line x1="455" y1="98" x2="455" y2="122" stroke="var(--primary)" stroke-width="2"/>
+
+            <!-- Output vcmfb line -->
+            <circle cx="330" cy="122" r="4" fill="var(--success)"/>
+            <line x1="330" y1="122" x2="605" y2="122" stroke="var(--success)" stroke-width="2.5"/>
+            <text x="515" y="112" fill="var(--success)" font-size="12" font-family="monospace" font-weight="bold">vcmfb = 2.45 V</text>
+            <text x="515" y="138" fill="var(--muted-foreground)" font-size="11" font-family="monospace">&rarr; M7, M8 gates</text>
+
+            <!-- Mcm1 -->
+            <rect x="95" y="146" width="110" height="52" rx="8" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2"/>
+            <text x="150" y="166" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">Mcm1 (+)</text>
+            <text x="150" y="180" text-anchor="middle" fill="var(--muted-foreground)" font-size="10" font-family="monospace">0.8u/2.0u · 2 µA</text>
+            <text x="150" y="192" text-anchor="middle" fill="var(--chart-1)" font-size="10" font-family="monospace">gm = 15.7 µS</text>
+            <line x1="25" y1="172" x2="95" y2="172" stroke="var(--chart-1)" stroke-width="2"/>
+            <text x="26" y="164" fill="var(--chart-1)" font-size="11" font-family="monospace">vcm_sense</text>
+            <text x="26" y="186" fill="var(--muted-foreground)" font-size="10" font-family="monospace">(outp+outn)/2</text>
+
+            <!-- Mcm2 -->
+            <rect x="275" y="146" width="110" height="52" rx="8" fill="var(--card)" stroke="var(--chart-3)" stroke-width="2"/>
+            <text x="330" y="166" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">Mcm2 (&minus;)</text>
+            <text x="330" y="180" text-anchor="middle" fill="var(--muted-foreground)" font-size="10" font-family="monospace">0.8u/2.0u · 2 µA</text>
+            <text x="330" y="192" text-anchor="middle" fill="var(--chart-3)" font-size="10" font-family="monospace">gm = 15.7 µS</text>
+            <line x1="385" y1="172" x2="465" y2="172" stroke="var(--chart-3)" stroke-width="2"/>
+            <text x="470" y="176" fill="var(--chart-3)" font-size="11" font-family="monospace">vcm_ref = 1.65 V</text>
+
+            <!-- Tail -->
+            <line x1="150" y1="198" x2="150" y2="224" stroke="var(--foreground)" stroke-width="2"/>
+            <line x1="330" y1="198" x2="330" y2="224" stroke="var(--foreground)" stroke-width="2"/>
+            <line x1="150" y1="224" x2="330" y2="224" stroke="var(--foreground)" stroke-width="2"/>
+            <line x1="240" y1="224" x2="240" y2="248" stroke="var(--foreground)" stroke-width="2"/>
+            <text x="252" y="241" fill="var(--primary)" font-size="10" font-family="monospace">0.71 V</text>
+            <rect x="180" y="248" width="120" height="44" rx="8" fill="var(--card)" stroke="var(--foreground)" stroke-width="2"/>
+            <text x="240" y="267" text-anchor="middle" fill="var(--foreground)" font-size="11" font-weight="bold">Mtail_c (NMOS)</text>
+            <text x="240" y="282" text-anchor="middle" fill="var(--muted-foreground)" font-size="10" font-family="monospace">1.0u/1.5u · 4.0 µA</text>
+            <line x1="240" y1="292" x2="240" y2="320" stroke="var(--foreground)" stroke-width="2"/>
+
+            <!-- Sign check callout -->
+            <rect x="420" y="206" width="202" height="96" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="1.5"/>
+            <text x="432" y="226" fill="var(--success)" font-size="11" font-family="monospace" font-weight="bold">NEGATIVE FEEDBACK CHECK:</text>
+            <text x="432" y="245" fill="var(--foreground)" font-size="11" font-family="monospace">1. Vout,cm &uarr; &rarr; vcm_sense &uarr;</text>
+            <text x="432" y="262" fill="var(--foreground)" font-size="11" font-family="monospace">2. I(Mcm1) &uarr; &rarr; I(Mcm2) &darr;</text>
+            <text x="432" y="279" fill="var(--foreground)" font-size="11" font-family="monospace">3. vcmfb = VDD&minus;I2&middot;R &uarr;</text>
+            <text x="432" y="295" fill="var(--success)" font-size="11" font-family="monospace">4. PMOS M7/M8 I &darr; &rarr; Vout &darr; &#10003;</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 5-Step Design Logic & Closed-Loop Catch -->
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+        <h2 class="text-base font-semibold">Logical 5-Step CMFB Design Recipe</h2>
+        <ol class="space-y-2.5 text-xs leading-relaxed">
+          <li class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+            <strong class="text-[var(--primary)] font-mono">1. Match DC Output to M7/M8 Gate (2.45 V):</strong>
+            To bias M7/M8 at 3.24 mA, <code>vcmfb</code> must sit at 2.45 V &rarr; resistor DC drop is <code>I_D&middot;R_load = 3.30 &minus; 2.45 = 0.85 V</code>.
+          </li>
+          <li class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+            <strong class="text-[var(--primary)] font-mono">2. Lock Exact 10 dB Gain Automatically:</strong>
+            Single-ended gain of a resistively loaded diff pair is <code>A_v = 0.5 &middot; (g_m/I_D) &middot; (I_D R_load)</code>. With <code>I_D R_load = 0.85 V</code> and <code>g_m/I_D &approx; 7.8 V&sup;-1</code>, gain lands right at <code>3.28 V/V = 10.33 dB</code>!
+          </li>
+          <li class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+            <strong class="text-[var(--primary)] font-mono">3. Pick Tiny Current (2 &mu;A/side) for Compact R &amp; C:</strong>
+            <code>R_load = 0.85 V / 2 &mu;A = 425 k&Omega;</code> (2&times; kit <code>rppolywo</code>). Burns only <code>8 &mu;A</code> total (26 &mu;W)!
+          </li>
+          <li class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--warning)]">
+            <strong class="text-[var(--warning)] font-mono">4. The Huge Closed-Loop Catch (3.1&deg; &rarr; 72.4&deg; PM!):</strong>
+            Inside the 2-stage OTA, Miller cap C<sub>c</sub> multiplies in common mode by <code>(1 + g_m5/g_m3) &approx; 5.3&times;</code> to create a hidden <strong>4.7 MHz CM output pole</strong>! When standalone CMFB GBW was 281 kHz, closed-loop CM UGF hit 6.96 MHz (past 4.7 MHz &rarr; PM = 3.1&deg;). Lowering standalone CMFB GBW to <strong>80.9 kHz</strong> (C<sub>cmfb</sub> = 15.2 pF) + adding 200 fF CM sense caps pulled closed-loop CM UGF to 2.56 MHz &rarr; <strong>PM = 72.4&deg; unloaded / 84.2&deg; loaded</strong>!
+          </li>
+          <li class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--success)]">
+            <strong class="text-[var(--success)] font-mono">5. Verify Both Standalone &amp; Hierarchical Integration:</strong>
+            Built clean reusable Virtuoso symbol <code>VGA_ECE412s/ota_2stg_full</code> ready to drop twice into the 2-stage VGA in Steps 4&ndash;6!
+          </li>
+        </ol>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

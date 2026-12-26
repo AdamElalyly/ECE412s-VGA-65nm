@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 4 Walkthrough — Kit R1, R2, C2 Feedback Network Design</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">STEP 4 · 5 POINTS</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--success)] text-white">GAIN ERROR &le; 0.54%</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">100% tsmcN65 Kit rppolywo &amp; mimcap</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-semibold">Step 4: Designing the Programmable Feedback Network (R<sub>1</sub>, R<sub>2</sub>, C<sub>2</sub>)</h1>
+      <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+        Achieving 20&ndash;60 dB in exact 10 dB steps (up to 30 dB/stage), R<sub>2</sub> &gt; 50 k&Omega;, and 20 MHz cut-off using kit passives around <code>ota_2stg_full</code>.
+      </p>
+    </header>
+
+    <!-- 3 Key Design Decisions -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="text-xs font-mono text-[var(--primary)]">1. WHY R<sub>2</sub> = 100 k&Omega; (&gt; 50 k&Omega;)?</div>
+        <div class="text-lg font-bold font-mono">100.0 k&Omega; (w=1u, l=124.5u)</div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          If R<sub>2</sub> is too small (55 k&Omega;), then R<sub>1,min</sub> = 1.74 k&Omega; heavily loads Stage 1&rsquo;s OTA output. If R<sub>2</sub> is too large (250 k&Omega;), C<sub>2</sub> drops to ~20 fF and gets swamped by parasitics. <strong>100 k&Omega;</strong> hits the exact sweet spot: R<sub>1,min</sub> = 3.162 k&Omega; (where our OTA holds 69.8 dB gain!) and C<sub>2</sub> = 45&ndash;80 fF (clean kit <code>mimcap</code>).
+        </p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="text-xs font-mono text-[var(--primary)]">2. PROGRAMMABLE R<sub>1</sub> RANGE</div>
+        <div class="text-lg font-bold font-mono">3.16 k&Omega; &ndash; 31.62 k&Omega;</div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Only <strong>3 resistor values per stage</strong> (10, 20, 30 dB) generate all <strong>5 total VGA gains</strong> (20, 30, 40, 50, 60 dB)! On asymmetric steps (30 dB, 50 dB), we always put the higher gain in <strong>Stage 1</strong> so Stage 2&rsquo;s R<sub>1</sub> stays larger (lighter resistive load on Stage 1 + better noise!).
+        </p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="text-xs font-mono text-[var(--warning)]">3. C<sub>2</sub> FOR 20 MHz (1-STAGE vs 2-STAGE)</div>
+        <div class="text-lg font-bold font-mono">79.6 fF vs. 51.2 fF</div>
+        <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+          Single-stage formula: C<sub>2</sub> = 1/(2&pi;&middot;100k&middot;20M) = <strong>79.6 fF</strong> (<code>6.1u &times; 6.1u</code>). However, cascading 2 identical RC stages shrinks overall BW by <strong>&radic;(&radic;2&minus;1) = 0.6436</strong> &rarr; each stage needs f<sub>p</sub> = 31.1 MHz &rarr; <strong>C<sub>2</sub> &approx; 51.2 fF</strong> (<code>4.9u &times; 4.9u</code>) for an overall 20 MHz chain!
+        </p>
+      </div>
+    </div>
+
+    <!-- Verified Single-Stage Spectre Table -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-base font-semibold">Verified Single Closed-Loop Stage (<code>ota_2stg_full</code> + Kit R<sub>1</sub>/R<sub>2</sub>/C<sub>2</sub>)</h2>
+        <span class="text-xs font-mono text-[var(--success)]">Max Gain Error = 0.54% (&lt; 1% Spec!)</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs font-mono border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 px-3 text-left">Per-Stage Target</th>
+              <th class="py-2 px-3 text-right">R<sub>1</sub> Target</th>
+              <th class="py-2 px-3 text-right">Kit rppolywo (w=1u)</th>
+              <th class="py-2 px-3 text-right">Spectre DC Gain</th>
+              <th class="py-2 px-3 text-right">Gain Error</th>
+              <th class="py-2 px-3 text-right">f<sub>-3dB</sub> (C<sub>2</sub>=45 fF)</th>
+              <th class="py-2 px-3 text-right">f<sub>-3dB</sub> (C<sub>2</sub>=72 fF)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr>
+              <td class="py-2 px-3 font-bold">10 dB (3.162 V/V)</td>
+              <td class="py-2 px-3 text-right">31.623 k&Omega;</td>
+              <td class="py-2 px-3 text-right">l = 39.37 &mu;m</td>
+              <td class="py-2 px-3 text-right text-[var(--success)] font-bold">9.994 dB</td>
+              <td class="py-2 px-3 text-right text-[var(--success)]">&minus;0.006 dB (0.07%)</td>
+              <td class="py-2 px-3 text-right">39.94 MHz</td>
+              <td class="py-2 px-3 text-right">24.82 MHz</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-3 font-bold">20 dB (10.00 V/V)</td>
+              <td class="py-2 px-3 text-right">10.000 k&Omega;</td>
+              <td class="py-2 px-3 text-right">l = 12.45 &mu;m</td>
+              <td class="py-2 px-3 text-right text-[var(--success)] font-bold">19.984 dB</td>
+              <td class="py-2 px-3 text-right text-[var(--success)]">&minus;0.016 dB (0.18%)</td>
+              <td class="py-2 px-3 text-right">28.82 MHz</td>
+              <td class="py-2 px-3 text-right">18.85 MHz</td>
+            </tr>
+            <tr>
+              <td class="py-2 px-3 font-bold">30 dB (31.62 V/V)</td>
+              <td class="py-2 px-3 text-right">3.162 k&Omega;</td>
+              <td class="py-2 px-3 text-right">l = 3.937 &mu;m</td>
+              <td class="py-2 px-3 text-right text-[var(--success)] font-bold">29.953 dB</td>
+              <td class="py-2 px-3 text-right text-[var(--success)]">&minus;0.047 dB (0.54%)</td>
+              <td class="py-2 px-3 text-right">13.42 MHz</td>
+              <td class="py-2 px-3 text-right">10.81 MHz</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--warning)] text-xs leading-relaxed">
+        <strong class="font-mono text-[var(--warning)]">KEY PHYSICS INSIGHT FOR YOUR REPORT (WHY 30 dB BW IS 13.4 MHz):</strong>
+        At 30 dB/stage (<code>31.62 V/V</code>), an OTA with <code>GBW = 600 MHz</code> has its own closed-loop pole at <code>f_p,OTA = GBW / (1 + 31.62) = 18.4 MHz</code>! Combining that <code>18.4 MHz</code> OTA pole with the <code>35 MHz</code> feedback RC pole gives <code>13.4 MHz</code> naturally &mdash; which is why Step 5 compares the full 2-stage chain <strong>with C<sub>2</sub></strong> vs. <strong>without C<sub>2</sub></strong> across all 5 gain steps!
+      </div>
+    </div>
+
+    <!-- 5-Step Gain Matrix -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+      <h2 class="text-base font-semibold">Complete 2-Stage VGA Programmability Matrix (20 &ndash; 60 dB, 10 dB/step)</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs font-mono border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-2 px-3 text-left">Total Gain</th>
+              <th class="py-2 px-3 text-center">Stage 1</th>
+              <th class="py-2 px-3 text-center">Stage 2</th>
+              <th class="py-2 px-3 text-right">R<sub>1,stg1</sub> (l<sub>1</sub>)</th>
+              <th class="py-2 px-3 text-right">R<sub>1,stg2</sub> (l<sub>2</sub>)</th>
+              <th class="py-2 px-3 text-left">Design Benefit</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr><td class="py-2 px-3 font-bold">20 dB (10 V/V)</td><td class="text-center">10 dB</td><td class="text-center">10 dB</td><td class="text-right">31.62 k&Omega; (39.37u)</td><td class="text-right">31.62 k&Omega; (39.37u)</td><td class="text-[var(--muted-foreground)]">Symmetric low gain; light load</td></tr>
+            <tr><td class="py-2 px-3 font-bold">30 dB (31.6 V/V)</td><td class="text-center">20 dB</td><td class="text-center">10 dB</td><td class="text-right">10.00 k&Omega; (12.45u)</td><td class="text-right">31.62 k&Omega; (39.37u)</td><td class="text-[var(--muted-foreground)]">Higher gain in Stg 1 &rarr; lighter Stg-2 load</td></tr>
+            <tr><td class="py-2 px-3 font-bold">40 dB (100 V/V)</td><td class="text-center">20 dB</td><td class="text-center">20 dB</td><td class="text-right">10.00 k&Omega; (12.45u)</td><td class="text-right">10.00 k&Omega; (12.45u)</td><td class="text-[var(--muted-foreground)]">Symmetric mid gain</td></tr>
+            <tr><td class="py-2 px-3 font-bold">50 dB (316 V/V)</td><td class="text-center">30 dB</td><td class="text-center">20 dB</td><td class="text-right">3.162 k&Omega; (3.937u)</td><td class="text-right">10.00 k&Omega; (12.45u)</td><td class="text-[var(--muted-foreground)]">Keeps Stg-1 load at 10 k&Omega; instead of 3.16 k&Omega;</td></tr>
+            <tr><td class="py-2 px-3 font-bold">60 dB (1000 V/V)</td><td class="text-center">30 dB</td><td class="text-center">30 dB</td><td class="text-right">3.162 k&Omega; (3.937u)</td><td class="text-right">3.162 k&Omega; (3.937u)</td><td class="text-[var(--muted-foreground)]">Max gain; OTA holds 69.8 dB loaded</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,91 @@
+procedure(v3UpMos(cv name fwStr nfStr mStr lStr)
+  let((inst cdf cbName)
+    inst = dbFindAnyInstByName(cv name)
+    when(inst
+      cdf = cdfGetInstCDF(inst) cdfgData = cdf
+      cbName = if(inst~>cellName == "nch_25od33" "tsmcN65lo_nch_25od33CB" "tsmcN65lo_pch_25od33CB")
+      cdf~>l~>value = lStr cdf~>w~>value = fwStr cdf~>fingers~>value = nfStr cdf~>simM~>value = mStr
+      errset(funcall(stringToSymbol(cbName) 'l) nil)
+      errset(funcall(stringToSymbol(cbName) 'w) nil)
+      errset(funcall(stringToSymbol(cbName) 'fingers) nil)
+      errset(funcall(stringToSymbol(cbName) 'simM) nil)
+    )
+  )
+)
+procedure(v3UpRes(cv name wStr lStr)
+  let((inst cdf)
+    inst = dbFindAnyInstByName(cv name)
+    when(inst
+      cdf = cdfGetInstCDF(inst) cdfgData = cdf
+      cdf~>w~>value = wStr cdf~>l~>value = lStr cdf~>segments~>value = "1" cdf~>prl~>value = "1" cdf~>m~>value = "1"
+      errset(tsmcN65_rppolywoCB('w) nil) errset(tsmcN65_rppolywoCB('l) nil) errset(tsmcN65_rppolywoCB('prl) nil)
+    )
+  )
+)
+procedure(v3UpCap(cv name ltStr wtStr mStr)
+  let((inst cdf)
+    inst = dbFindAnyInstByName(cv name)
+    when(inst
+      cdf = cdfGetInstCDF(inst) cdfgData = cdf
+      cdf~>lt~>value = ltStr cdf~>wt~>value = wtStr cdf~>mimflag~>value = "3" cdf~>total_m~>value = mStr cdf~>m~>value = mStr
+      errset(_mimcap_9m_2p0_CB('lt) nil) errset(_mimcap_9m_2p0_CB('wt) nil) errset(_mimcap_9m_2p0_CB('mimflag) nil) errset(_mimcap_9m_2p0_CB('total_m) nil)
+    )
+  )
+)
+
+; Try updating all 4 cells cleanly (if any cell is locked in GUI, print LOCKED and exit gracefully!)
+cv1 = dbOpenCellViewByType("VGA_ECE412s" "ota_2stg_diff" "schematic" nil "a")
+if(cv1 then
+  v3UpMos(cv1 "Mb_p"  "10u" "10" "1" "800n")
+  v3UpMos(cv1 "Mtail" "10u" "40" "2" "800n")
+  v3UpMos(cv1 "M1"    "10u" "54" "1" "550n")
+  v3UpMos(cv1 "M2"    "10u" "54" "1" "550n")
+  v3UpMos(cv1 "M3"    "9u"  "24" "1" "1u")
+  v3UpMos(cv1 "M4"    "9u"  "24" "1" "1u")
+  v3UpMos(cv1 "M5"    "10u" "48" "1" "500n")
+  v3UpMos(cv1 "M6"    "10u" "48" "1" "500n")
+  v3UpMos(cv1 "M7"    "10u" "66" "2" "550n")
+  v3UpMos(cv1 "M8"    "10u" "66" "2" "550n")
+  v3UpRes(cv1 "Rcm1a" "1u"  "186.8u")
+  v3UpRes(cv1 "Rcm1b" "1u"  "186.8u")
+  v3UpRes(cv1 "Rz_p"  "6.5u" "500n")
+  v3UpRes(cv1 "Rz_n"  "6.5u" "500n")
+  v3UpCap(cv1 "Cc_p"  "25.5u" "25.5u" "1")
+  v3UpCap(cv1 "Cc_n"  "25.5u" "25.5u" "1")
+  e1 = schCheck(cv1) printf("SYNC_OK ota_2stg_diff: errors=%L warnings=%L\n" car(e1) cadr(e1))
+  dbSave(cv1) dbClose(cv1)
+else
+  printf("LOCKED ota_2stg_diff\n")
+)
+
+cv2 = dbOpenCellViewByType("VGA_ECE412s" "cmfb_ota_1stg" "schematic" nil "a")
+if(cv2 then
+  foreach(rn '("Rload1a" "Rload1b" "Rload2a" "Rload2b") v3UpRes(cv2 rn "1u" "271u"))
+  v3UpCap(cv2 "Ccmfb" "50u" "50u" "6")
+  e2 = schCheck(cv2) printf("SYNC_OK cmfb_ota_1stg: errors=%L warnings=%L\n" car(e2) cadr(e2))
+  dbSave(cv2) dbClose(cv2)
+else
+  printf("LOCKED cmfb_ota_1stg\n")
+)
+
+cv3 = dbOpenCellViewByType("VGA_ECE412s" "ota_2stg_full" "schematic" nil "a")
+if(cv3 then
+  v3UpCap(cv3 "Ccms_p" "11u" "11u" "1")
+  v3UpCap(cv3 "Ccms_n" "11u" "11u" "1")
+  e3 = schCheck(cv3) printf("SYNC_OK ota_2stg_full: errors=%L warnings=%L\n" car(e3) cadr(e3))
+  dbSave(cv3) dbClose(cv3)
+else
+  printf("LOCKED ota_2stg_full\n")
+)
+
+cv4 = dbOpenCellViewByType("VGA_ECE412s" "vga_2stg_top" "schematic" nil "a")
+if(cv4 then
+  foreach(rn '("R1_1p" "R1_1n" "R1_2p" "R1_2n") v3UpRes(cv4 rn "1u" "5.906u"))
+  foreach(rn '("R2_1p" "R2_1n" "R2_2p" "R2_2n") v3UpRes(cv4 rn "1u" "186.8u"))
+  foreach(cn '("C2_1p" "C2_1n" "C2_2p" "C2_2n") v3UpCap(cv4 cn "3.61u" "3.61u" "1"))
+  e4 = schCheck(cv4) printf("SYNC_OK vga_2stg_top : errors=%L warnings=%L\n" car(e4) cadr(e4))
+  dbSave(cv4) dbClose(cv4)
+else
+  printf("LOCKED vga_2stg_top\n")
+)
+exit()

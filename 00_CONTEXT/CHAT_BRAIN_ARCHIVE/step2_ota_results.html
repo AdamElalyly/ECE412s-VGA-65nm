@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 2 Verification — Real Virtuoso Netlist Results</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span class="px-2 py-0.5 rounded bg-[var(--success)] text-white">STEP 2 PASSED (ALL METRICS)</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">VGA_ECE412s / ota_2stg_diff</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Real Virtuoso Netlist (Full ad/as/pd/ps)</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-semibold">Step 2: Two-Stage OTA Open-Loop Frequency Response, Swing &amp; Slew Rate</h1>
+      <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+        Simulated directly from the Virtuoso-generated <code>tsmcN65</code> schematic netlist (TT, 27&deg;C, VDD = 3.3 V, VCM = 1.65 V).
+      </p>
+    </header>
+
+    <!-- Scorecard -->
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 text-center">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">A<sub>v0</sub> (Unloaded)</div>
+        <div class="text-lg font-bold font-mono text-[var(--success)]">76.87 dB</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">69.91 dB @ 3.16k</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">GBW (A<sub>v0</sub>&middot;f<sub>-3dB</sub>)</div>
+        <div class="text-lg font-bold font-mono text-[var(--success)]">596.9 MHz</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">UGF: 595.6 MHz</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">Phase Margin</div>
+        <div class="text-lg font-bold font-mono text-[var(--success)]">79.70&deg;</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">80.03&deg; loaded</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">Output Swing</div>
+        <div class="text-lg font-bold font-mono text-[var(--success)]">2.58 V SE</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">5.16 Vpp,diff</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">Slew Rate</div>
+        <div class="text-lg font-bold font-mono text-[var(--success)]">578 V/&mu;s</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">Spec: &ge;0.1 V/&mu;s</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">V<sub>CM,in/out</sub></div>
+        <div class="text-lg font-bold font-mono text-[var(--success)]">1.650 V</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">Exact VDD/2</div>
+      </div>
+    </div>
+
+    <!-- Bode Plots (Real Data!) -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-semibold">Open-Loop Bode Plot (Real Spectre Export: 10 Hz &ndash; 10 GHz)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Notice the textbook &minus;20 dB/dec single-pole roll-off all the way past 20 MHz (~29.5 dB) to UGF = 596 MHz with PM = 79.7&deg;.</p>
+        </div>
+        <div class="flex items-center gap-4 text-xs font-mono">
+          <span class="flex items-center gap-1.5"><span class="w-3 h-1 rounded bg-[var(--primary)] inline-block"></span> Unloaded (C<sub>L</sub>=200 fF)</span>
+          <span class="flex items-center gap-1.5"><span class="w-3 h-1 rounded bg-[var(--warning)] inline-block"></span> Loaded (R<sub>L</sub>=3.16 k&Omega;)</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3">
+          <div class="text-xs font-mono text-[var(--muted-foreground)] mb-1">Magnitude |A<sub>v</sub>(f)| (dB)</div>
+          <svg id="svg-mag" viewBox="0 0 520 260" class="w-full h-auto"></svg>
+        </div>
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3">
+          <div class="text-xs font-mono text-[var(--muted-foreground)] mb-1">Phase &ang;A<sub>v</sub>(f) (deg)</div>
+          <svg id="svg-ph" viewBox="0 0 520 260" class="w-full h-auto"></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Row: DC Swing Plot + What Changed With Real Parasitics -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+        <div>
+          <h2 class="text-base font-semibold">DC Output Swing Sweep (M5&ndash;M8 Saturation Verified)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">Across V<sub>in,diff</sub> = &minus;600 &mu;V to +600 &mu;V, V<sub>out+</sub> swings smoothly from 0.360 V to 2.940 V (2.579 V<sub>pp</sub> SE / 5.159 V<sub>pp,diff</sub>) with all output transistors in saturation.</p>
+        </div>
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-3">
+          <svg id="svg-swing" viewBox="0 0 520 240" class="w-full h-auto"></svg>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+        <h2 class="text-base font-semibold">3 Real-World Lessons Learned in Step 2</h2>
+        <div class="space-y-3 text-xs leading-relaxed">
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+            <div class="font-mono font-semibold text-[var(--primary)]">1. Effect of Real Diffusion Parasitics (ad/as/pd/ps)</div>
+            <p class="mt-1 text-[var(--muted-foreground)]">
+              Adding Virtuoso&rsquo;s real multi-finger source/drain junction capacitances shifted f<sub>-3dB</sub> slightly from 89.25 kHz to 85.61 kHz, while UGF stayed dead-on at <strong>595.64 MHz</strong> and PM actually improved slightly to <strong>79.70&deg;</strong>!
+            </p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+            <div class="font-mono font-semibold text-[var(--warning)]">2. Why Ideal Infinite-BW CMFB Oscillated in Transient</div>
+            <p class="mt-1 text-[var(--muted-foreground)]">
+              An ideal <code>vcvs gain=100</code> with infinite bandwidth creates a zero-phase-margin GHz loop with Stage 2&rsquo;s parasitic poles in transient. Adding a simple dominant pole stabilized it instantly (12.8 s, 0 errors) &mdash; which is <em>exactly</em> why Step 3 specifies a real CMFB OTA with <strong>GBW &lt; 1 MHz</strong> and <strong>PM &gt; 60&deg;</strong>!
+            </p>
+          </div>
+          <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+            <div class="font-mono font-semibold text-[var(--success)]">3. Resistive Load Resilience Ready for the Full VGA</div>
+            <p class="mt-1 text-[var(--muted-foreground)]">
+              Under Stage 2&rsquo;s worst-case input resistor load (3.16 k&Omega; at 60 dB VGA gain), open-loop gain stays at <strong>69.91 dB</strong> (`3130 V/V`) with <strong>PM = 80.03&deg;</strong> and <strong>UGF = 584.6 MHz</strong> &mdash; well above the 60 dB requirement.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const BODE_U = [[10,76.87,0],[14.1,76.87,0],[20,76.87,0],[28.2,76.87,0],[39.8,76.87,0],[56.2,76.87,0],[79.4,76.87,0],[112.2,76.87,-0.1],[158.5,76.87,-0.1],[223.9,76.87,-0.1],[316.2,76.87,-0.2],[446.7,76.87,-0.3],[631,76.87,-0.4],[891.3,76.87,-0.6],[1258.9,76.87,-0.8],[1778.3,76.87,-1.2],[2511.9,76.86,-1.7],[3548.1,76.86,-2.4],[5011.9,76.85,-3.3],[7079.5,76.84,-4.7],[10000,76.81,-6.6],[14125.4,76.75,-9.3],[19952.6,76.64,-13.1],[28183.8,76.42,-18.2],[39810.7,76.02,-24.9],[56234.1,75.32,-33.2],[79432.8,74.18,-42.8],[112201.8,72.54,-52.6],[158489.3,70.42,-61.6],[223872.1,67.95,-69],[316227.8,65.23,-74.8],[446683.6,62.38,-79.1],[630957.3,59.46,-82.3],[891250.9,56.5,-84.5],[1258925,53.52,-86.1],[1778279,50.53,-87.3],[2511886,47.54,-88.1],[3548134,44.54,-88.7],[5011872,41.54,-89.1],[7079458,38.54,-89.4],[10000000,35.54,-89.7],[14125380,32.54,-89.9],[19952620,29.54,-90.1],[28183830,26.54,-90.3],[39810720,23.54,-90.6],[56234130,20.54,-90.9],[79432820,17.54,-91.3],[112201800,14.54,-91.9],[158489300,11.54,-92.7],[223872100,8.54,-93.9],[316227800,5.53,-95.5],[446683600,2.52,-97.7],[630957300,-0.51,-100.9],[891250900,-3.55,-105.4],[1258925000,-6.65,-111.7],[1778279000,-9.84,-120.4],[2511886000,-13.21,-132.2],[3548134000,-16.89,-147.5],[5011872000,-20.96,-166.1],[7079458000,-25.34,-187.2],[10000000000,-29.73,-209.9]];
+    const BODE_L = [[10,69.91,0],[14.1,69.91,0],[20,69.91,0],[28.2,69.91,0],[39.8,69.91,0],[56.2,69.91,0],[79.4,69.91,0],[112.2,69.91,0],[158.5,69.91,0],[223.9,69.91,-0.1],[316.2,69.91,-0.1],[446.7,69.91,-0.1],[631,69.91,-0.2],[891.3,69.91,-0.3],[1258.9,69.91,-0.4],[1778.3,69.91,-0.5],[2511.9,69.91,-0.8],[3548.1,69.91,-1.1],[5011.9,69.91,-1.5],[7079.5,69.9,-2.2],[10000,69.9,-3],[14125.4,69.89,-4.3],[19952.6,69.86,-6.1],[28183.8,69.81,-8.5],[39810.7,69.72,-12],[56234.1,69.54,-16.7],[79432.8,69.19,-22.9],[112201.8,68.58,-30.9],[158489.3,67.57,-40.2],[223872.1,66.06,-50],[316227.8,64.07,-59.3],[446683.6,61.67,-67.2],[630957.3,59.01,-73.4],[891250.9,56.19,-78.1],[1258925,53.28,-81.5],[1778279,50.33,-84],[2511886,47.35,-85.8],[3548134,44.36,-87],[5011872,41.37,-87.9],[7079458,38.37,-88.6],[10000000,35.37,-89.1],[14125380,32.38,-89.5],[19952620,29.38,-89.8],[28183830,26.38,-90.1],[39810720,23.38,-90.4],[56234130,20.38,-90.8],[79432820,17.38,-91.2],[112201800,14.37,-91.8],[158489300,11.37,-92.6],[223872100,8.37,-93.8],[316227800,5.36,-95.4],[446683600,2.35,-97.6],[630957300,-0.67,-100.8],[891250900,-3.71,-105.2],[1258925000,-6.8,-111.4],[1778279000,-9.99,-120],[2511886000,-13.34,-131.7],[3548134000,-16.99,-147],[5011872000,-21.03,-165.6],[7079458000,-25.39,-186.7],[10000000000,-29.76,-209.6]];
+    const SWING = [[-600,0.36,2.94,1],[-560,0.396,2.904,1],[-520,0.437,2.863,1],[-480,0.484,2.816,1],[-440,0.535,2.764,1],[-400,0.594,2.706,1],[-360,0.659,2.641,1],[-320,0.733,2.567,1],[-280,0.815,2.485,1],[-240,0.907,2.393,1],[-200,1.01,2.29,1],[-160,1.122,2.178,1],[-120,1.245,2.055,1],[-80,1.375,1.925,1],[-40,1.511,1.789,1],[0,1.65,1.65,1],[40,1.789,1.511,1],[80,1.925,1.375,1],[120,2.055,1.245,1],[160,2.178,1.122,1],[200,2.29,1.01,1],[240,2.393,0.907,1],[280,2.485,0.815,1],[320,2.567,0.733,1],[360,2.641,0.659,1],[400,2.706,0.594,1],[440,2.764,0.535,1],[480,2.816,0.484,1],[520,2.863,0.437,1],[560,2.904,0.396,1],[600,2.94,0.36,1]];
+
+    function drawBode(id, colIdx, ymin, ymax, yticks, refY, refLabel) {
+      const svg = document.getElementById(id);
+      const L = 52, R = 16, T = 16, B = 32, W = 520, H = 260;
+      const sx = f => L + ((Math.log10(f) - 1) / 9) * (W - L - R);
+      const sy = y => T + ((ymax - y) / (ymax - ymin)) * (H - T - B);
+      let s = '';
+      // Grid Y
+      yticks.forEach(y => {
+        const py = sy(y);
+        s += `<line x1="${L}" y1="${py}" x2="${W-R}" y2="${py}" stroke="var(--border)" stroke-width="1"/>`;
+        s += `<text x="${L-6}" y="${py+4}" text-anchor="end" fill="var(--muted-foreground)" font-size="11" font-family="monospace">${y}</text>`;
+      });
+      // Grid X (decades)
+      const xLabs = [[1e1,'10'],[1e3,'1k'],[1e5,'100k'],[1e6,'1M'],[1e7,'10M'],[1e8,'100M'],[1e9,'1G'],[1e10,'10G']];
+      xLabs.forEach(([f, lab]) => {
+        const px = sx(f);
+        s += `<line x1="${px}" y1="${T}" x2="${px}" y2="${H-B}" stroke="var(--border)" stroke-width="1"/>`;
+        s += `<text x="${px}" y="${H-10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="monospace">${lab}</text>`;
+      });
+      // Reference line (0 dB or -120 deg)
+      const ry = sy(refY);
+      s += `<line x1="${L}" y1="${ry}" x2="${W-R}" y2="${ry}" stroke="var(--error)" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+      s += `<text x="${L+6}" y="${ry-5}" fill="var(--error)" font-size="11" font-family="monospace">${refLabel}</text>`;
+      // UGF marker line at 596 MHz
+      const ux = sx(595.6e6);
+      s += `<line x1="${ux}" y1="${T}" x2="${ux}" y2="${H-B}" stroke="var(--success)" stroke-width="1.2" stroke-dasharray="3,3"/>`;
+      s += `<text x="${ux-4}" y="${T+12}" text-anchor="end" fill="var(--success)" font-size="11" font-family="monospace">596MHz</text>`;
+      // Curves
+      const pL = BODE_L.map(d => `${sx(d[0]).toFixed(1)},${sy(d[colIdx]).toFixed(1)}`).join(' ');
+      const pU = BODE_U.map(d => `${sx(d[0]).toFixed(1)},${sy(d[colIdx]).toFixed(1)}`).join(' ');
+      s += `<polyline fill="none" stroke="var(--warning)" stroke-width="2" points="${pL}"/>`;
+      s += `<polyline fill="none" stroke="var(--primary)" stroke-width="2.4" points="${pU}"/>`;
+      svg.innerHTML = s;
+    }
+
+    function drawSwing() {
+      const svg = document.getElementById('svg-swing');
+      const L = 48, R = 16, T = 16, B = 32, W = 520, H = 240;
+      const sx = v => L + ((v + 600) / 1200) * (W - L - R);
+      const sy = y => T + ((3.3 - y) / 3.3) * (H - T - B);
+      let s = '';
+      // 2.5V spec window (0.4V to 2.9V)
+      s += `<rect x="${L}" y="${sy(2.9)}" width="${W-L-R}" height="${sy(0.4)-sy(2.9)}" fill="var(--success)" opacity="0.10"/>`;
+      [0, 0.4, 1.65, 2.9, 3.3].forEach(y => {
+        const py = sy(y);
+        s += `<line x1="${L}" y1="${py}" x2="${W-R}" y2="${py}" stroke="var(--border)" stroke-width="1"/>`;
+        s += `<text x="${L-6}" y="${py+4}" text-anchor="end" fill="var(--muted-foreground)" font-size="11" font-family="monospace">${y.toFixed(1)}V</text>`;
+      });
+      [-600,-300,0,300,600].forEach(v => {
+        const px = sx(v);
+        s += `<line x1="${px}" y1="${T}" x2="${px}" y2="${H-B}" stroke="var(--border)" stroke-width="1"/>`;
+        s += `<text x="${px}" y="${H-10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="monospace">${v}uV</text>`;
+      });
+      const pP = SWING.map(d => `${sx(d[0]).toFixed(1)},${sy(d[1]).toFixed(1)}`).join(' ');
+      const pN = SWING.map(d => `${sx(d[0]).toFixed(1)},${sy(d[2]).toFixed(1)}`).join(' ');
+      s += `<polyline fill="none" stroke="var(--primary)" stroke-width="2.4" points="${pP}"/>`;
+      s += `<polyline fill="none" stroke="var(--chart-2)" stroke-width="2.4" points="${pN}"/>`;
+      s += `<text x="${W-R-6}" y="${sy(2.94)+14}" text-anchor="end" fill="var(--primary)" font-size="11" font-family="monospace">Vout+ (0.36-2.94V)</text>`;
+      s += `<text x="${W-R-6}" y="${sy(0.36)-6}" text-anchor="end" fill="var(--chart-2)" font-size="11" font-family="monospace">Vout-</text>`;
+      svg.innerHTML = s;
+    }
+
+    drawBode('svg-mag', 1, -30, 80, [-20, 0, 20, 40, 60, 80], 0, '0 dB (UGF)');
+    drawBode('svg-ph', 2, -210, 0, [-180, -150, -120, -90, -60, -30, 0], -120, '-120° (PM=60° spec)');
+    drawSwing();
+  </script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 1 Learning Walkthrough — Two-Stage Fully Differential OTA</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span class="px-2 py-0.5 rounded bg-[var(--primary)] text-[var(--primary-foreground)]">STEP 1 WALKTHROUGH</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">tsmcN65 · 3.3V Thick-Oxide</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Click Any Block Below to Learn WHY</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-semibold">How We Designed the Two-Stage Fully Differential OTA</h1>
+      <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+        PMOS Input Diff Pair + Self-Biased NMOS Active Load (Stage 1) &rarr; NMOS Common-Source Output + PMOS CMFB Load (Stage 2) + Miller C<sub>c</sub> &amp; R<sub>z</sub>.
+      </p>
+    </header>
+
+    <!-- KPI Strip -->
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">Open-Loop Gain A<sub>v0</sub></div>
+        <div class="text-lg font-bold font-mono text-[var(--success)]">76.57 dB</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">Spec: &gt; 60 dB</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">GBW (A<sub>v0</sub>&middot;f<sub>-3dB</sub>)</div>
+        <div class="text-lg font-bold font-mono text-[var(--success)]">601.1 MHz</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">UGF: 595.7 MHz</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">Phase Margin</div>
+        <div class="text-lg font-bold font-mono text-[var(--success)]">77.29&deg;</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">Spec: &ge; 60&deg;</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3">
+        <div class="text-xs text-[var(--muted-foreground)]">Swing Headroom</div>
+        <div class="text-lg font-bold font-mono text-[var(--success)]">2.84 V SE</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">5.68 Vpp,diff</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 col-span-2 sm:col-span-1">
+        <div class="text-xs text-[var(--muted-foreground)]">Loaded A<sub>v0</sub> (3.16k)</div>
+        <div class="text-lg font-bold font-mono text-[var(--primary)]">69.65 dB</div>
+        <div class="text-xs font-mono text-[var(--muted-foreground)]">Stage-2 R<sub>1</sub> load</div>
+      </div>
+    </div>
+
+    <!-- Interactive Schematic + Inspector -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold">Interactive Half-Circuit / Full-Diff Architecture Map</h2>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">Click any colored block</span>
+        </div>
+        <div class="w-full overflow-x-auto bg-[var(--content)] rounded-lg border border-[var(--border)] p-2">
+          <svg viewBox="0 0 640 430" class="w-full min-w-[500px] h-auto" xmlns="http://www.w3.org/2000/svg">
+            <!-- Rails -->
+            <line x1="20" y1="26" x2="620" y2="26" stroke="var(--error)" stroke-width="2.5"/>
+            <text x="30" y="18" fill="var(--error)" font-size="12" font-family="monospace" font-weight="bold">VDD = 3.30 V</text>
+            <line x1="20" y1="406" x2="620" y2="406" stroke="var(--muted-foreground)" stroke-width="2.5"/>
+            <text x="30" y="422" fill="var(--muted-foreground)" font-size="12" font-family="monospace" font-weight="bold">GND = 0 V</text>
+
+            <!-- Stage Divider -->
+            <line x1="340" y1="36" x2="340" y2="396" stroke="var(--border)" stroke-width="1.5" stroke-dasharray="5,5"/>
+            <text x="175" y="46" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-family="monospace">STAGE 1 (Av1 = 37.8 dB)</text>
+            <text x="490" y="46" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-family="monospace">STAGE 2 (Av2 = 38.8 dB)</text>
+
+            <!-- Mtail -->
+            <g class="cursor-pointer" onclick="inspect('mtail')">
+              <line x1="175" y1="26" x2="175" y2="62" stroke="var(--foreground)" stroke-width="2"/>
+              <rect id="box-mtail" x="115" y="62" width="120" height="44" rx="8" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
+              <text x="175" y="81" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">Mtail (PMOS)</text>
+              <text x="175" y="97" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="monospace">400u/0.8u · 1.58mA</text>
+              <line x1="175" y1="106" x2="175" y2="128" stroke="var(--foreground)" stroke-width="2"/>
+              <text x="184" y="122" fill="var(--primary)" font-size="11" font-family="monospace">2.62V</text>
+            </g>
+
+            <!-- Branch split -->
+            <line x1="95" y1="128" x2="255" y2="128" stroke="var(--foreground)" stroke-width="2"/>
+            <line x1="95" y1="128" x2="95" y2="148" stroke="var(--foreground)" stroke-width="2"/>
+            <line x1="255" y1="128" x2="255" y2="148" stroke="var(--foreground)" stroke-width="2"/>
+
+            <!-- M1 / M2 -->
+            <g class="cursor-pointer" onclick="inspect('m12')">
+              <rect id="box-m12-l" x="35" y="148" width="120" height="54" rx="8" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2"/>
+              <text x="95" y="168" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">M1 (Vin+)</text>
+              <text x="95" y="183" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="monospace">240u/0.5u · PMOS</text>
+              <text x="95" y="196" text-anchor="middle" fill="var(--chart-1)" font-size="11" font-family="monospace">gm1 = 6.64 mS</text>
+
+              <rect id="box-m12-r" x="195" y="148" width="120" height="54" rx="8" fill="var(--card)" stroke="var(--chart-1)" stroke-width="2"/>
+              <text x="255" y="168" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">M2 (Vin-)</text>
+              <text x="255" y="183" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="monospace">240u/0.5u · PMOS</text>
+              <text x="255" y="196" text-anchor="middle" fill="var(--chart-1)" font-size="11" font-family="monospace">788 µA / side</text>
+            </g>
+
+            <!-- Stage 1 output wires -->
+            <line x1="95" y1="202" x2="95" y2="302" stroke="var(--foreground)" stroke-width="2"/>
+            <line x1="255" y1="202" x2="255" y2="302" stroke="var(--foreground)" stroke-width="2"/>
+            <circle cx="95" cy="242" r="4" fill="var(--warning)"/>
+            <circle cx="255" cy="242" r="4" fill="var(--warning)"/>
+            <text x="42" y="238" fill="var(--warning)" font-size="11" font-family="monospace">vo1n=0.85V</text>
+
+            <!-- Rcm1 self-bias -->
+            <g class="cursor-pointer" onclick="inspect('rcm1')">
+              <line x1="95" y1="242" x2="122" y2="242" stroke="var(--warning)" stroke-width="2"/>
+              <rect id="box-rcm1" x="122" y="226" width="106" height="32" rx="6" fill="var(--card)" stroke="var(--warning)" stroke-width="2"/>
+              <text x="175" y="241" text-anchor="middle" fill="var(--foreground)" font-size="11" font-weight="bold">Rcm1a + Rcm1b</text>
+              <text x="175" y="253" text-anchor="middle" fill="var(--warning)" font-size="10" font-family="monospace">149k + 149k (kit)</text>
+              <line x1="228" y1="242" x2="255" y2="242" stroke="var(--warning)" stroke-width="2"/>
+              <!-- Midpoint to M3/M4 gates -->
+              <line x1="175" y1="258" x2="175" y2="328" stroke="var(--warning)" stroke-width="1.8" stroke-dasharray="3,2"/>
+              <line x1="150" y1="328" x2="200" y2="328" stroke="var(--warning)" stroke-width="1.8"/>
+            </g>
+
+            <!-- M3 / M4 -->
+            <g class="cursor-pointer" onclick="inspect('m34')">
+              <rect id="box-m34-l" x="40" y="302" width="110" height="54" rx="8" fill="var(--card)" stroke="var(--chart-3)" stroke-width="2"/>
+              <text x="95" y="322" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">M3 (NMOS)</text>
+              <text x="95" y="337" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="monospace">92u/0.8u</text>
+              <text x="95" y="350" text-anchor="middle" fill="var(--chart-3)" font-size="11" font-family="monospace">ro = 22.6 kΩ</text>
+
+              <rect id="box-m34-r" x="200" y="302" width="110" height="54" rx="8" fill="var(--card)" stroke="var(--chart-3)" stroke-width="2"/>
+              <text x="255" y="322" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">M4 (NMOS)</text>
+              <text x="255" y="337" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="monospace">92u/0.8u</text>
+              <text x="255" y="350" text-anchor="middle" fill="var(--chart-3)" font-size="11" font-family="monospace">Self-biased CM</text>
+
+              <line x1="95" y1="356" x2="95" y2="406" stroke="var(--foreground)" stroke-width="2"/>
+              <line x1="255" y1="356" x2="255" y2="406" stroke="var(--foreground)" stroke-width="2"/>
+            </g>
+
+            <!-- Signal arrow Stage 1 -> Stage 2 -->
+            <line x1="255" y1="242" x2="430" y2="328" stroke="var(--primary)" stroke-width="2" stroke-dasharray="4,2"/>
+            <text x="358" y="294" fill="var(--primary)" font-size="11" font-family="monospace">vo1 (0.854V)</text>
+
+            <!-- Miller Cc + Rz -->
+            <g class="cursor-pointer" onclick="inspect('miller')">
+              <line x1="255" y1="242" x2="368" y2="210" stroke="var(--chart-2)" stroke-width="2"/>
+              <rect id="box-miller" x="368" y="186" width="128" height="46" rx="8" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2"/>
+              <text x="432" y="206" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">Cc + Rz (Kit)</text>
+              <text x="432" y="222" text-anchor="middle" fill="var(--chart-2)" font-size="11" font-family="monospace">1.69 pF + 64 Ω</text>
+              <line x1="496" y1="210" x2="548" y2="210" stroke="var(--chart-2)" stroke-width="2"/>
+            </g>
+
+            <!-- M7 / M8 (PMOS Load, CMFB) -->
+            <g class="cursor-pointer" onclick="inspect('m78')">
+              <line x1="548" y1="26" x2="548" y2="80" stroke="var(--foreground)" stroke-width="2"/>
+              <rect id="box-m78" x="480" y="80" width="136" height="58" rx="8" fill="var(--card)" stroke="var(--chart-4)" stroke-width="2"/>
+              <text x="548" y="100" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">M7, M8 (PMOS)</text>
+              <text x="548" y="115" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="monospace">640u/0.5u · 3.24mA</text>
+              <text x="548" y="129" text-anchor="middle" fill="var(--chart-4)" font-size="11" font-family="monospace">Gate &larr; CMFB (2.44V)</text>
+              <line x1="548" y1="138" x2="548" y2="300" stroke="var(--foreground)" stroke-width="2"/>
+            </g>
+
+            <!-- Output node -->
+            <circle cx="548" cy="210" r="5" fill="var(--success)"/>
+            <line x1="548" y1="210" x2="615" y2="210" stroke="var(--success)" stroke-width="2.5"/>
+            <text x="556" y="198" fill="var(--success)" font-size="12" font-family="monospace" font-weight="bold">Vout±</text>
+            <text x="556" y="228" fill="var(--success)" font-size="11" font-family="monospace">1.650 V</text>
+
+            <!-- M5 / M6 (NMOS CS Output) -->
+            <g class="cursor-pointer" onclick="inspect('m56')">
+              <rect id="box-m56" x="480" y="300" width="136" height="58" rx="8" fill="var(--card)" stroke="var(--success)" stroke-width="2"/>
+              <text x="548" y="320" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">M5, M6 (NMOS CS)</text>
+              <text x="548" y="335" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="monospace">256u/0.5u · 3.24mA</text>
+              <text x="548" y="349" text-anchor="middle" fill="var(--success)" font-size="11" font-family="monospace">gm2 = 23.3 mS</text>
+              <line x1="548" y1="358" x2="548" y2="406" stroke="var(--foreground)" stroke-width="2"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Inspector Panel -->
+      <div id="inspector" class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4"></div>
+    </div>
+
+    <!-- Bottom Row: Rz Compensation Explorer + Hand Calc vs Spectre -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <!-- Rz Compensation Demo -->
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+        <h2 class="text-sm font-semibold">Why R<sub>z</sub> Matters: Real Spectre Sweep</h2>
+        <p class="text-xs text-[var(--muted-foreground)]">
+          A Miller capacitor creates a <strong>Right-Half-Plane (RHP) zero</strong> at &omega;<sub>z</sub> = +g<sub>m2</sub>/C<sub>c</sub> that hurts Phase Margin. Putting R<sub>z</sub> in series shifts it to &omega;<sub>z</sub> = 1/[C<sub>c</sub>(1/g<sub>m2</sub> &minus; R<sub>z</sub>)]. When R<sub>z</sub> &gt; 1/g<sub>m2</sub> (43 &Omega;), the zero flips to the <strong>Left-Half-Plane</strong> and boosts PM!
+        </p>
+        <table class="w-full text-xs font-mono border-collapse">
+          <thead>
+            <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+              <th class="py-1.5 text-left">W<sub>rz</sub> (L=0.5u)</th>
+              <th class="py-1.5 text-right">R<sub>z</sub></th>
+              <th class="py-1.5 text-right">UGF</th>
+              <th class="py-1.5 text-right">PM</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[var(--border)]">
+            <tr><td class="py-1.5">4 µm</td><td class="text-right">96 &Omega;</td><td class="text-right">630.0 MHz</td><td class="text-right text-[var(--primary)]">87.3&deg;</td></tr>
+            <tr class="bg-[var(--content)] font-bold"><td class="py-1.5">6 µm &larr; Chosen</td><td class="text-right">64 &Omega;</td><td class="text-right text-[var(--success)]">595.7 MHz</td><td class="text-right text-[var(--success)]">77.3&deg;</td></tr>
+            <tr><td class="py-1.5">8 µm</td><td class="text-right">48 &Omega;</td><td class="text-right">588.9 MHz</td><td class="text-right">72.2&deg;</td></tr>
+            <tr><td class="py-1.5">10 µm</td><td class="text-right">38 &Omega;</td><td class="text-right">587.5 MHz</td><td class="text-right">69.0&deg;</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Hand Calc vs Spectre Table -->
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+        <h2 class="text-sm font-semibold">Hand Calculation vs. Spectre Verification (Step 2 Preview)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs font-mono border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-1.5 text-left">Parameter</th>
+                <th class="py-1.5 text-left">Hand Equation</th>
+                <th class="py-1.5 text-right">Hand Calc</th>
+                <th class="py-1.5 text-right">Spectre Sim</th>
+                <th class="py-1.5 text-right">Match</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr><td class="py-1.5">I<sub>D1</sub> (M1, M2)</td><td>I<sub>tail</sub> / 2</td><td class="text-right">800 µA</td><td class="text-right">788.2 µA</td><td class="text-right text-[var(--success)]">1.5%</td></tr>
+              <tr><td class="py-1.5">g<sub>m1</sub> (M1, M2)</td><td>(g<sub>m</sub>/I<sub>D</sub>)<sub>p</sub> &middot; I<sub>D1</sub></td><td class="text-right">6.60 mS</td><td class="text-right">6.644 mS</td><td class="text-right text-[var(--success)]">0.7%</td></tr>
+              <tr><td class="py-1.5">I<sub>D2</sub> (M5, M6)</td><td>(W<sub>5</sub>/W<sub>3</sub>)&middot;(L<sub>3</sub>/L<sub>5</sub>) mirror</td><td class="text-right">3.20 mA</td><td class="text-right">3.244 mA</td><td class="text-right text-[var(--success)]">1.4%</td></tr>
+              <tr><td class="py-1.5">g<sub>m2</sub> (M5, M6)</td><td>(g<sub>m</sub>/I<sub>D</sub>)<sub>n</sub> &middot; I<sub>D2</sub></td><td class="text-right">23.20 mS</td><td class="text-right">23.296 mS</td><td class="text-right text-[var(--success)]">0.4%</td></tr>
+              <tr><td class="py-1.5">A<sub>v0</sub> (Unloaded)</td><td>g<sub>m1</sub>R<sub>o1</sub> &middot; g<sub>m2</sub>R<sub>o2</sub></td><td class="text-right">79.2 dB</td><td class="text-right">76.57 dB</td><td class="text-right text-[var(--success)]">&minus;2.6 dB</td></tr>
+              <tr><td class="py-1.5">GBW</td><td>g<sub>m1</sub> / (2&pi;C<sub>c</sub>)</td><td class="text-right">620 MHz</td><td class="text-right">601.1 MHz</td><td class="text-right text-[var(--success)]">3.0%</td></tr>
+              <tr><td class="py-1.5">V<sub>out,cm</sub></td><td>VDD / 2</td><td class="text-right">1.650 V</td><td class="text-right">1.650 V</td><td class="text-right text-[var(--success)]">0.0%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const INFO = {
+      m12: {
+        title: 'M1, M2 — PMOS Input Differential Pair (240 µm / 0.50 µm)',
+        why: 'Why PMOS input instead of NMOS input? Because putting PMOS in Stage 1 lets us put the much faster NMOS (fT = 5.14 GHz vs 2.01 GHz) in Stage 2 — where high gm2 and low self-capacitance are essential to drive Stage-2’s R1 load and push the non-dominant pole past 1.5 GHz!',
+        eq: 'gm1 = 2π · GBW · Cc = 2π × 600 MHz × 1.69 pF ≈ 6.4–6.6 mS\nWith gm/Id ≈ 8.3 V⁻¹ -> Id1 = 800 µA -> W1 = Id1 / (Id/W) = 240 µm',
+        sim: 'Id = 788.2 µA | gm1 = 6.644 mS | ro1 = 27.1 kΩ | Vdsat = -0.223 V | Vds = -1.765 V (deep saturation)'
+      },
+      mtail: {
+        title: 'Mtail — PMOS Tail Current Source (400 µm / 0.80 µm)',
+        why: 'We used longer L = 0.80 µm (instead of 0.40 µm) to boost tail output resistance (ro = 10.3 kΩ) for strong Common-Mode Rejection (CMRR). It mirrors a 200 µA reference by 8:1 -> 1.58 mA.',
+        eq: 'Vtail = Vin,cm + Vsg1 = 1.65 V + 0.97 V = 2.62 V\nVsd,tail = 3.30 V - 2.62 V = 0.68 V >> |Vdsat| (0.30 V) -> safe headroom!',
+        sim: 'Id = 1.576 mA | Vsg = 0.946 V | Vsd = 0.681 V | Vdsat = -0.296 V | reg = sat'
+      },
+      rcm1: {
+        title: 'Rcm1a, Rcm1b — Self-Biased Stage-1 CM Resistors (149 kΩ kit rppolywo)',
+        why: 'THE SECRET TRICK OF THIS OTA: A 2-stage diff OTA has TWO high-Z CM nodes (Stage-1 out and Stage-2 out). Averaging vo1+ and vo1- with two equal 149 kΩ kit resistors and tying their midpoint to M3/M4 gates self-biases Stage-1 CM as a diode-connected mirror (V_o1,cm = V_GS3 = V_GS5 = 0.854 V)! In differential mode, the midpoint is an AC virtual ground so M3/M4 stay high-impedance.',
+        eq: 'Rcm1 = Rsh · (L / (W - dw)) = 756.2 · (186 / 0.942) ≈ 149.4 kΩ\nBecause Rcm1 (149 kΩ) >> ro1 || ro3 (12.3 kΩ), DM gain loss is < 0.7 dB, while CM is locked rock-solid!',
+        sim: 'V(vo1n) = V(vo1p) = V(vg_n1) = 0.8537 V -> Exact 4:1 mirror into Stage 2 with ZERO systematic offset!'
+      },
+      m34: {
+        title: 'M3, M4 — Stage-1 NMOS Active Loads (92 µm / 0.80 µm)',
+        why: 'Used L = 0.80 µm to double output resistance (ro3 = 22.6 kΩ) for ~38 dB Stage-1 gain. Why doesn’t L = 0.80 µm slow down the differential path? Because M3/M4 gates sit at AC virtual ground in differential mode, so Cgg3 is invisible to differential signals!',
+        eq: 'Av1 = gm1 · (ro1 || ro3 || Rcm1) = 6.64 mS × (27.1k || 22.6k || 149k) = 6.64 mS × 11.4 kΩ = 75.7 V/V (37.6 dB)',
+        sim: 'Id = 788.2 µA | Vgs = Vds = 0.854 V | Vdsat = 0.228 V | gm = 5.33 mS | ro = 22.55 kΩ'
+      },
+      m56: {
+        title: 'M5, M6 — Stage-2 NMOS Common-Source Drivers (256 µm / 0.50 µm)',
+        why: 'Stage 2 MUST use minimum-L NMOS (L = 0.50 µm, fT = 5.14 GHz) because: (1) high gm2 = 23.3 mS pushes the non-dominant output pole wp2 = gm2/CL above 2.5 GHz for >70° PM; (2) when Stage 1 drives Stage 2’s R1 = 3.16 kΩ resistor in the full VGA, Stage-2 gain is gm2·(ro2 || R1) — huge gm2 keeps loaded gain ≈ 70 dB!',
+        eq: 'Vdsat5 = 0.208 V -> output can swing down to ~0.35 V while staying in saturation (exceeds 0.40 V needed for 2.5 V swing!)',
+        sim: 'Id = 3.244 mA | gm2 = 23.30 mS | ro5 = 8.61 kΩ | Vdsat = 0.208 V | Vds = 1.650 V'
+      },
+      m78: {
+        title: 'M7, M8 — Stage-2 PMOS Current-Source Loads (640 µm / 0.50 µm)',
+        why: 'Supplies 3.24 mA matching M5/M6 and serves as the control actuator for Step 3’s single-stage CMFB OTA. Because Stage-1 CM is already self-biased by Rcm1, Step 3’s CMFB loop ONLY controls this single stage -> guaranteed super-clean PM > 70° in the CMFB loop!',
+        eq: '|Vdsat7| = 0.251 V -> output can swing up to 3.30 - 0.35 = 2.95 V!\nTotal SE swing = 2.95 - 0.35 = 2.60–2.84 V (> 2.5 V spec; 5.68 Vpp,diff!)',
+        sim: 'Id = -3.244 mA | Vsg = 0.855 V | Vsd = 1.650 V | Vdsat = -0.251 V | ro7 = 6.96 kΩ'
+      },
+      miller: {
+        title: 'Cc (1.69 pF mimcap) + Rz (64 Ω rppolywo) — Miller Compensation',
+        why: 'Miller cap Cc splits the dominant pole down to 89.25 kHz so GBW = gm1/(2π·Cc) = 601.1 MHz, and pushes the output pole up to gm2/CL. Nulling resistor Rz (> 1/gm2 = 43 Ω) converts the destructive RHP zero into a helpful LHP zero, boosting PM to 77.3°.',
+        eq: 'Cc = gm1 / (2π · 600 MHz) = 6.6 mS / (2π · 600 MHz) = 1.75 pF -> kit mimcap 28.5u × 28.5u = 1.69 pF\nRz = 64 Ω -> kit rppolywo w=6u, l=0.5u',
+        sim: 'Av0 = 76.57 dB | f-3dB = 89.25 kHz | GBW = 601.1 MHz | UGF = 595.7 MHz | PM = 77.29°'
+      }
+    };
+
+    function inspect(key) {
+      const d = INFO[key];
+      document.getElementById('inspector').innerHTML = `
+        <div class="border-b border-[var(--border)] pb-3">
+          <div class="text-xs font-mono text-[var(--primary)]">COMPONENT DEEP-DIVE</div>
+          <h3 class="text-base font-semibold mt-1">${d.title}</h3>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-xs font-mono uppercase text-[var(--muted-foreground)]">Design Intuition (Why?)</div>
+          <p class="text-xs sm:text-sm leading-relaxed">${d.why}</p>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-xs font-mono uppercase text-[var(--muted-foreground)]">Hand Calculation</div>
+          <pre class="text-xs font-mono p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] whitespace-pre-wrap">${d.eq}</pre>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-xs font-mono uppercase text-[var(--muted-foreground)]">Verified Spectre Result (TT 27°C)</div>
+          <div class="text-xs font-mono p-3 rounded-lg bg-[var(--content)] border border-[var(--success)] text-[var(--success)]">${d.sim}</div>
+        </div>
+      `;
+    }
+
+    inspect('m12');
+  </script>
+</body>
+</html>

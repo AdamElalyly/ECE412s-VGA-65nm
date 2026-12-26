@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECE 412s VGA Design Roadmap & Architecture Map</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="space-y-1">
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--muted-foreground)]">
+          <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">ECE 412s · Fall 2026</span>
+          <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">65nm Thick-Oxide</span>
+          <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">VDD = 3.3 V · VCM = 1.65 V</span>
+        </div>
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">Variable Gain Amplifier (VGA) — Complete Design Map</h1>
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+          20–60 dB (10 dB steps) · f<sub>-3dB</sub> = 20 MHz · Linearity &lt; 1% · All PDK Kit Devices · Due 31/12/2026
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2 shrink-0">
+        <div class="px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] text-center">
+          <div class="text-xs text-[var(--muted-foreground)]">Base Marks</div>
+          <div class="text-lg font-bold font-mono">20 pts</div>
+        </div>
+        <div class="px-3 py-2 rounded-lg border border-[var(--primary)] bg-[var(--content)] text-center">
+          <div class="text-xs text-[var(--primary)]">Fully Diff Bonus</div>
+          <div class="text-lg font-bold font-mono text-[var(--primary)]">+5 pts</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Tabs -->
+    <nav class="flex overflow-x-auto whitespace-nowrap gap-2 border-b border-[var(--border)] pb-2" role="tablist">
+      <button onclick="setTab('roadmap')" id="tab-roadmap" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition">1. 7-Phase Design Flow</button>
+      <button onclick="setTab('topology')" id="tab-topology" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition">2. System Block Diagram</button>
+      <button onclick="setTab('calculator')" id="tab-calculator" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition">3. R1 / R2 / C2 Explorer</button>
+      <button onclick="setTab('traps')" id="tab-traps" class="tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition">4. Critical Analog Traps</button>
+    </nav>
+
+    <!-- PANEL 1: 7-PHASE ROADMAP -->
+    <section id="panel-roadmap" class="space-y-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Step List -->
+        <div class="lg:col-span-5 space-y-2" id="step-list"></div>
+        <!-- Step Detail Card -->
+        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4" id="step-detail"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: SYSTEM BLOCK DIAGRAM -->
+    <section id="panel-topology" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold">Two-Stage Cascaded Inverting Feedback VGA Topology</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Compare the Fully Differential (+5 extra pts, recommended) and Single-Ended architectures from the specification.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="setArch('diff')" id="btn-diff" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition">Fully Differential (+5 pts)</button>
+            <button onclick="setArch('se')" id="btn-se" class="px-3 py-1.5 rounded-lg text-xs font-medium border transition">Single-Ended (Base)</button>
+          </div>
+        </div>
+
+        <div class="w-full overflow-x-auto border border-[var(--border)] rounded-lg bg-[var(--content)] p-3">
+          <svg id="topo-svg" viewBox="0 0 920 340" class="w-full min-w-[680px] h-auto" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+
+        <div id="arch-notes" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: R1 / R2 / C2 INTERACTIVE EXPLORER -->
+    <section id="panel-calculator" class="hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[var(--border)] pb-4">
+          <div>
+            <h2 class="text-base font-semibold">Feedback Network Sizing Explorer (Step 4)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Slide R<sub>2</sub> (&gt; 50 k&Omega; spec) to explore the trade-off between Stage-2 resistive loading (R<sub>1,min</sub>) and feedback capacitance C<sub>2</sub>.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="text-xs flex flex-col gap-1">
+              <span class="text-[var(--muted-foreground)]">Feedback Resistor R<sub>2</sub>: <strong id="r2-label" class="font-mono text-[var(--foreground)]">100 k&Omega;</strong></span>
+              <input id="r2-slider" type="range" min="55" max="250" step="5" value="100" class="accent-[var(--primary)] w-48" oninput="updateCalc()" />
+            </label>
+            <label class="text-xs flex flex-col gap-1">
+              <span class="text-[var(--muted-foreground)]">Loaded OTA A<sub>v0</sub>: <strong id="av-label" class="font-mono text-[var(--foreground)]">75 dB</strong></span>
+              <input id="av-slider" type="range" min="60" max="90" step="1" value="75" class="accent-[var(--primary)] w-40" oninput="updateCalc()" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Key Metrics -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3" id="calc-kpis"></div>
+
+        <!-- Gain Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] font-mono">
+                <th class="py-2 px-3">Total Gain</th>
+                <th class="py-2 px-3">Stage 1</th>
+                <th class="py-2 px-3">Stage 2</th>
+                <th class="py-2 px-3">R<sub>1</sub> (Stage 1)</th>
+                <th class="py-2 px-3">R<sub>1</sub> (Stage 2)</th>
+                <th class="py-2 px-3">Stage-1 Load (R<sub>2</sub> || R<sub>1,stg2</sub>)</th>
+                <th class="py-2 px-3">Closed-Loop Gain Error (at DC)</th>
+              </tr>
+            </thead>
+            <tbody id="calc-tbody" class="font-mono divide-y divide-[var(--border)]"></tbody>
+          </table>
+        </div>
+
+        <p class="text-xs text-[var(--muted-foreground)]">
+          <strong>Note on C<sub>2</sub>:</strong> Single-stage pole at 20 MHz gives C<sub>2,1stg</sub> = 1/(2&pi;R<sub>2</sub>&middot;20MHz). For two cascaded identical RC poles to achieve an overall 20 MHz &minus;3 dB bandwidth, each stage needs f<sub>p</sub> = 20 MHz / &radic;(&radic;2 &minus; 1) = 31.08 MHz &rarr; C<sub>2,2stg</sub> = 1/(2&pi;R<sub>2</sub>&middot;31.08MHz) (further fine-tuned in Spectre for finite OTA GBW = 600 MHz and resistor parasitic C<sub>par</sub>).
+        </p>
+      </div>
+    </section>
+
+    <!-- PANEL 4: CRITICAL ANALOG TRAPS -->
+    <section id="panel-traps" class="hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="traps-grid"></div>
+    </section>
+
+  </div>
+
+  <script>
+    const STEPS = [
+      {
+        id: 'S0',
+        badge: 'Prereq',
+        points: 'Foundation',
+        title: 'Step 0 — 65nm Thick-Oxide PDK Characterization',
+        status: 'Next Up',
+        summary: 'Inspect the CentOS 7 Cadence VM to identify exact 65nm 3.3V thick-oxide NMOS/PMOS cells and kit R/C cells, then generate gm/Id lookup curves.',
+        targets: [
+          'Verify 3.3V thick-oxide NMOS & PMOS models (minimum L, Vth, Vdsat)',
+          'Extract gm/Id, fT, gm·ro, and Cgg/W vs. Vov for L = Lmin, 2·Lmin, 4·Lmin',
+          'Identify high-sheet-R kit resistor (for R2 > 50 kΩ with low C_par) & kit MIM/MOM cap'
+        ],
+        deliverables: [
+          '00_CONTEXT/CADENCE_VM_ENV.md populated with exact PDK names',
+          '05_REFERENCES/PDK_NOTES.md with gm/Id sizing tables & kit device limits',
+          'Cadence library created cleanly (isolated from WIFI7)'
+        ],
+        pitfall: 'Never use thin-oxide 1.0V/1.2V core devices on a 3.3V supply — the spec mandates thick-oxide devices and kit passives.'
+      },
+      {
+        id: 'S1',
+        badge: 'Step 1',
+        points: '5 pts',
+        title: 'Two-Stage OTA Hand Design & Schematic',
+        status: 'Pending',
+        summary: 'Design a Miller-compensated (with nulling resistor Rz) two-stage fully differential OTA using thick-oxide 65nm devices at VDD = 3.3V, VCM = 1.65V.',
+        targets: [
+          'Open-loop DC Gain Av > 60 dB (design target ≥ 75 dB loaded for <1% closed-loop accuracy)',
+          'GBW = 600 MHz (must maintain margin under resistive feedback + Stage-2 R1 load)',
+          'Output Swing = 2.5 V (0.4 V to 2.9 V single-ended -> Vov,out ≤ 0.30 V)',
+          'Phase Margin PM ≥ 60° (Cc + Rz to cancel RHP zero or push it to LHP)',
+          'Slew Rate SR ≥ 0.1 V/µs (automatically exceeded by >100× at GBW = 600 MHz)'
+        ],
+        deliverables: [
+          'Hand-calculation sheet in 02_DESIGN/SIZING_TABLES.md (W, L, nf, m, Id, gm, Cc, Rz)',
+          'Cadence schematic + symbol for Two-Stage OTA (plus bias network)'
+        ],
+        pitfall: 'In Stage 2, driving R1,stg2 (~2–5 kΩ) degrades stage-2 gain gm2·(ro2 || R1,stg2) and pushes the non-dominant pole — size Stage-2 current and gm2 accordingly!'
+      },
+      {
+        id: 'S2',
+        badge: 'Step 2',
+        points: '5 pts',
+        title: 'OTA Open-Loop Frequency Response & Hand-Calc Match',
+        status: 'Pending',
+        summary: 'Simulate open-loop AC/STB frequency response and DC operating points, then produce a side-by-side comparison of hand calculations vs. Spectre simulations.',
+        targets: [
+          'Bode magnitude & phase plot clearly marking Av0, GBW (600 MHz), and PM (≥ 60°)',
+          'Verify all MOSFETs in saturation with ≥ 100 mV margin across 0.4 V – 2.9 V swing',
+          'Tabulate gm, Id, ro, Vov for every main transistor: Hand Calc vs. Spectre Sim'
+        ],
+        deliverables: [
+          'Raw CSV exports in 03_SIMULATION_DATA/RAW_EXPORTS/',
+          '300-DPI MATLAB Bode plot + comparison table in SIM_RESULTS_SUMMARY.md'
+        ],
+        pitfall: 'Test both unloaded/capacitive-loaded open-loop response AND resistively loaded response so there are no surprises in Step 5.'
+      },
+      {
+        id: 'S3',
+        badge: 'Step 3',
+        points: '+5 Extra pts',
+        title: 'Single-Stage CMFB OTA & Full Differential Loop',
+        status: 'Pending',
+        summary: 'Design the single-stage CMFB OTA for the fully differential two-stage OTA, verify it standalone, then integrate and verify CM stability and VCM = 1.65 V.',
+        targets: [
+          'Single-stage CMFB OTA DC Gain = 10 dB (3.16 V/V)',
+          'CMFB GBW < 1 MHz (intentionally slow, non-interfering with 600 MHz DM path)',
+          'CMFB Phase Margin PM > 60° (standalone AND in closed CMFB loop via stb analysis)',
+          'Output CM DC voltage regulated tightly to VDD/2 = 1.65 V'
+        ],
+        deliverables: [
+          'Standalone CMFB OTA Bode plot (Gain = 10 dB, GBW < 1 MHz, PM > 60°)',
+          'Full differential OTA + CMFB DC, AC (DM + CM), and STB loop stability verification'
+        ],
+        pitfall: 'A two-stage diff OTA has TWO high-Z CM nodes (Stage-1 out and Stage-2 out). Define Stage-1 CM locally (or via Stage-1 CMFB) so the main CMFB loop has only one dominant pole and stays >60° PM!'
+      },
+      {
+        id: 'S4',
+        badge: 'Step 4',
+        points: '5 pts',
+        title: 'Passive Feedback Network (R1, R2, C2) Sizing',
+        status: 'Pending',
+        summary: 'Size kit resistors R1, R2 (> 50 kΩ) and kit capacitor C2 for 20–60 dB programmability in 10 dB steps and 20 MHz bandwidth.',
+        targets: [
+          'Choose kit R2 > 50 kΩ (e.g., 100 kΩ–150 kΩ to keep Stage-2 R1 load friendly)',
+          'Compute R1 table for 10, 20, 30 dB per stage -> 20, 30, 40, 50, 60 dB total',
+          'Size kit C2 for 20 MHz cut-off (accounting for 2-stage pole shrinkage & resistor C_par)',
+          'Implement programmable R1 switch/array or parameterized kit resistor bank'
+        ],
+        deliverables: [
+          'Analytical derivation + R1/R2/C2 sizing table (with exact PDK kit device geometries)',
+          'Discussion of R1 range, switch Ron impact (if switched), and parasitic capacitance'
+        ],
+        pitfall: 'Large kit resistors (> 100 kΩ) have distributed substrate capacitance that acts like hidden C2 — check post-PDK AC response carefully!'
+      },
+      {
+        id: 'S5',
+        badge: 'Step 5',
+        points: '2.5 pts',
+        title: 'Complete 2-Stage VGA Frequency Response (With & Without C2)',
+        status: 'Pending',
+        summary: 'Cascade both stages and simulate AC frequency response across all 5 gain settings (20, 30, 40, 50, 60 dB) both with C2 and without C2.',
+        targets: [
+          'Verify exact gain steps: 20, 30, 40, 50, 60 dB (error < 1%)',
+          'With C2: uniform f_-3dB = 20 MHz across gain settings without peaking',
+          'Without C2: observe wide BW at 20 dB shrinking toward ~15–20 MHz at 60 dB due to OTA GBW'
+        ],
+        deliverables: [
+          'Overlay Bode plots (5 gain curves WITH C2 vs. 5 gain curves WITHOUT C2)',
+          'Exact summary table of Gain, Gain Error (%), f_-3dB, and Peaking (dB)'
+        ],
+        pitfall: 'At 60 dB (30 dB/stage), A_CL × 20 MHz = 632.5 MHz ≈ GBW (600 MHz). Ensure OTA GBW has enough margin so 60 dB BW still hits 20 MHz cleanly.'
+      },
+      {
+        id: 'S6',
+        badge: 'Step 6',
+        points: '2.5 pts + Final',
+        title: 'Transient Step Response, Linearity (<1%) & Submission Pack',
+        status: 'Pending',
+        summary: 'Verify 0.1 V / 1 µs step response and <1% linearity (THD), generate publication-quality plots, compile PDF report, and package Cadence library.',
+        targets: [
+          'Apply 0.1 V input step with tr = 1 µs -> plot clean output settling (no ringing)',
+          'Verify THD < 1% (< -40 dB) via Spectre transient FFT / PSS at rated output swing',
+          'Assemble single PDF report (Arabic + English cover page, names, codes, team #)',
+          'Export Cadence library + PDF into single .rar/.zip before 31/12/2026 11:59 PM'
+        ],
+        deliverables: [
+          '06_DELIVERABLES/FIGURES/ (all 300-DPI MATLAB figures)',
+          'Final PDF + Cadence library archive ready for LMS & Google Classroom'
+        ],
+        pitfall: 'A 0.1 V step at 20 dB gives 1.0 V output (unclipped); at 40–60 dB it would exceed VDD = 3.3 V and rail. Show unclipped 20 dB (and differential 30 dB) + clearly explain the swing ceiling.'
+      }
+    ];
+
+    const TRAPS = [
+      {
+        severity: 'HIGH',
+        title: '1. Stage-2 Input Resistor R1 Loads Stage-1 Output',
+        desc: 'At 60 dB total gain (30 dB/stage), R2/R1 = 31.62. Because Stage 2’s inverting input is a virtual ground, Stage 1’s OTA output sees R1,stg2 in parallel with R2! If R2 = 55 kΩ, R1,stg2 = 1.74 kΩ — which severely drops Stage 1’s output-stage gain gm2·(ro2 || 1.74 kΩ).',
+        fix: 'Choose R2 around 100–150 kΩ (so R1,min ≈ 3.16–4.74 kΩ) AND design Stage 2 of the OTA with high gm2 (generous bias current) so loaded Av stays ≥ 70–75 dB.'
+      },
+      {
+        severity: 'HIGH',
+        title: '2. GBW = 600 MHz vs. 30 dB @ 20 MHz (632.5 MHz!)',
+        desc: 'A single stage at 30 dB (31.62 V/V) and 20 MHz requires a closed-loop gain-bandwidth product of 31.62 × 20 MHz = 632.5 MHz — right on top of the 600 MHz OTA GBW spec!',
+        fix: 'Design the OTA GBW with comfortable margin (e.g., 600–750 MHz nominal, or verify exact 600 MHz behavior) and show how finite OTA GBW interacts with C2 in Step 5 (with & without C2).'
+      },
+      {
+        severity: 'MEDIUM',
+        title: '3. Loop Gain Needed for < 1% Linearity & Gain Error',
+        desc: 'At 30 dB/stage, feedback factor β = 1/32.62 (−30.3 dB). Bare minimum Av = 60 dB yields loop gain T = 30.6 (29.7 dB), which leaves ~3.2% closed-loop gain error!',
+        fix: 'Target loaded Av ≥ 75 dB (T ≥ 170, ~45 dB) so closed-loop gain error is < 0.6% and distortion is strongly suppressed well below 1%.'
+      },
+      {
+        severity: 'MEDIUM',
+        title: '4. Two-Stage Cascaded Bandwidth Shrinkage',
+        desc: 'Cascading two identical first-order RC poles at fp reduces the overall −3 dB bandwidth to f_-3dB = fp · √(√2 − 1) = 0.6436 · fp. Setting fp = 20 MHz per stage gives only 12.9 MHz overall!',
+        fix: 'Set each stage’s RC pole near 31.1 MHz (and tune C2 in Spectre for finite OTA GBW + resistor C_par) so the full 2-stage chain hits 20 MHz −3 dB.'
+      },
+      {
+        severity: 'MEDIUM',
+        title: '5. Two-Stage Differential CMFB Loop Stability',
+        desc: 'Feeding back from Stage-2 output to Stage-1 tail/load creates a 2-stage CM loop with two high-Z nodes — easy to oscillate even if the CMFB OTA itself has PM > 60°!',
+        fix: 'Regulate Stage-1 CM locally (or via triode/local CMFB) and apply the 10 dB / <1 MHz CMFB OTA cleanly to Stage-2 output; verify both standalone CMFB Bode and closed-loop STB PM > 60°.'
+      },
+      {
+        severity: 'LOW',
+        title: '6. Thick-Oxide 3.3V Devices, Kit Passives & 0.1 V Step Clipping',
+        desc: 'Thin-oxide 65nm devices cannot survive 3.3 V; ideal analogLib R/C are forbidden in final submission; and a 0.1 V input step clips at gain ≥ 40 dB (0.1 V × 100 = 10 V > 3.3 V).',
+        fix: 'Use 3.3 V thick-oxide MOSFETs and PDK kit R/C from the start; demonstrate Step 6 at 20 dB (1.0 V output step) and differential 30 dB (3.16 Vpp,diff), and document the clipping limit.'
+      }
+    ];
+
+    let activeStep = 0;
+    let activeArch = 'diff';
+
+    function setTab(name) {
+      ['roadmap', 'topology', 'calculator', 'traps'].forEach(t => {
+        document.getElementById('panel-' + t).classList.toggle('hidden', t !== name);
+        const btn = document.getElementById('tab-' + t);
+        if (t === name) {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--primary)] text-[var(--primary-foreground)] transition';
+        } else {
+          btn.className = 'tab-btn px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition';
+        }
+      });
+    }
+
+    function renderSteps() {
+      const list = document.getElementById('step-list');
+      list.innerHTML = STEPS.map((s, i) => `
+        <button onclick="selectStep(${i})" class="w-full text-left p-3.5 rounded-xl border transition flex items-start justify-between gap-3 ${
+          i === activeStep
+            ? 'bg-[var(--card)] border-[var(--primary)] ring-1 ring-[var(--primary)]'
+            : 'bg-[var(--card)] border-[var(--border)] hover:border-[var(--muted-foreground)]'
+        }">
+          <div class="space-y-0.5 min-w-0">
+            <div class="flex items-center gap-2 text-xs font-mono">
+              <span class="px-1.5 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">${s.badge}</span>
+              <span class="text-[var(--primary)] font-semibold">${s.points}</span>
+            </div>
+            <div class="text-sm font-medium truncate">${s.title}</div>
+          </div>
+          <span class="text-xs font-mono shrink-0 px-2 py-0.5 rounded ${
+            s.status === 'Next Up' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--content)] text-[var(--muted-foreground)]'
+          }">${s.status}</span>
+        </button>
+      `).join('');
+
+      const s = STEPS[activeStep];
+      document.getElementById('step-detail').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] pb-3">
+          <div>
+            <div class="text-xs font-mono text-[var(--primary)]">${s.badge} · ${s.points}</div>
+            <h2 class="text-lg font-semibold mt-0.5">${s.title}</h2>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--content)]">${s.status}</span>
+        </div>
+        <p class="text-sm text-[var(--muted-foreground)] leading-relaxed">${s.summary}</p>
+        <div class="space-y-2">
+          <h3 class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Exact Engineering Targets</h3>
+          <ul class="space-y-1.5 text-xs sm:text-sm">
+            ${s.targets.map(t => `<li class="flex items-start gap-2"><span class="text-[var(--primary)] mt-0.5">&#9656;</span><span>${t}</span></li>`).join('')}
+          </ul>
+        </div>
+        <div class="space-y-2">
+          <h3 class="text-xs font-mono uppercase tracking-wider text-[var(--muted-foreground)]">Outputs & Project Artifacts</h3>
+          <ul class="space-y-1.5 text-xs sm:text-sm">
+            ${s.deliverables.map(d => `<li class="flex items-start gap-2"><span class="text-[var(--success)] mt-0.5">&#10003;</span><span class="font-mono text-xs">${d}</span></li>`).join('')}
+          </ul>
+        </div>
+        <div class="p-3.5 rounded-lg border border-[var(--warning)] bg-[var(--content)] text-xs space-y-1">
+          <div class="font-mono font-semibold text-[var(--warning)]">KEY DESIGN WATCHOUT</div>
+          <p class="text-[var(--foreground)]">${s.pitfall}</p>
+        </div>
+      `;
+    }
+
+    function selectStep(i) {
+      activeStep = i;
+      renderSteps();
+    }
+
+    function setArch(mode) {
+      activeArch = mode;
+      const bDiff = document.getElementById('btn-diff');
+      const bSe = document.getElementById('btn-se');
+      bDiff.className = mode === 'diff'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] border border-[var(--primary)]'
+        : 'px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)]';
+      bSe.className = mode === 'se'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] border border-[var(--primary)]'
+        : 'px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--foreground)] border border-[var(--border)]';
+
+      const svg = document.getElementById('topo-svg');
+      if (mode === 'diff') {
+        svg.innerHTML = `
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/>
+            </marker>
+          </defs>
+          <!-- Input labels -->
+          <text x="20" y="138" fill="var(--foreground)" font-size="13" font-family="monospace">Vin+</text>
+          <text x="20" y="218" fill="var(--foreground)" font-size="13" font-family="monospace">Vin-</text>
+          <line x1="60" y1="134" x2="100" y2="134" stroke="var(--foreground)" stroke-width="2"/>
+          <line x1="60" y1="214" x2="100" y2="214" stroke="var(--foreground)" stroke-width="2"/>
+
+          <!-- Stage 1 R1 (variable) -->
+          <rect x="100" y="122" width="64" height="24" rx="4" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="132" y="138" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">R1 (var)</text>
+          <rect x="100" y="202" width="64" height="24" rx="4" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="132" y="218" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">R1 (var)</text>
+
+          <!-- Wires to OTA1 -->
+          <line x1="164" y1="134" x2="230" y2="134" stroke="var(--foreground)" stroke-width="2"/>
+          <line x1="164" y1="214" x2="230" y2="214" stroke="var(--foreground)" stroke-width="2"/>
+
+          <!-- OTA 1 -->
+          <polygon points="230,104 360,174 230,244" fill="var(--card)" stroke="var(--foreground)" stroke-width="2"/>
+          <text x="242" y="140" fill="var(--foreground)" font-size="14" font-family="monospace">-</text>
+          <text x="242" y="218" fill="var(--foreground)" font-size="14" font-family="monospace">+</text>
+          <text x="285" y="168" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">2-Stage</text>
+          <text x="285" y="185" text-anchor="middle" fill="var(--primary)" font-size="12" font-family="monospace">OTA 1</text>
+
+          <!-- Stage 1 Feedback Top & Bottom (R2 || C2) -->
+          <line x1="196" y1="134" x2="196" y2="60" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <line x1="196" y1="60" x2="245" y2="60" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <rect x="245" y="45" width="90" height="30" rx="5" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2"/>
+          <text x="290" y="64" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">R2 || C2</text>
+          <line x1="335" y1="60" x2="392" y2="60" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <line x1="392" y1="60" x2="392" y2="152" stroke="var(--chart-2)" stroke-width="1.8"/>
+
+          <line x1="196" y1="214" x2="196" y2="290" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <line x1="196" y1="290" x2="245" y2="290" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <rect x="245" y="275" width="90" height="30" rx="5" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2"/>
+          <text x="290" y="294" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">R2 || C2</text>
+          <line x1="335" y1="290" x2="392" y2="290" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <line x1="392" y1="290" x2="392" y2="196" stroke="var(--chart-2)" stroke-width="1.8"/>
+
+          <!-- CMFB 1 badge -->
+          <rect x="248" y="246" width="84" height="22" rx="4" fill="var(--secondary)" stroke="var(--primary)" stroke-width="1.2"/>
+          <text x="290" y="261" text-anchor="middle" fill="var(--primary)" font-size="12" font-family="monospace">CMFB 1</text>
+
+          <!-- OTA 1 outputs -->
+          <line x1="322" y1="152" x2="455" y2="152" stroke="var(--foreground)" stroke-width="2"/>
+          <line x1="322" y1="196" x2="455" y2="196" stroke="var(--foreground)" stroke-width="2"/>
+          <text x="424" y="142" text-anchor="middle" fill="var(--warning)" font-size="12" font-family="monospace">Load: R1,2</text>
+
+          <!-- Stage 2 R1 (variable) -->
+          <rect x="455" y="140" width="64" height="24" rx="4" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="487" y="156" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">R1 (var)</text>
+          <rect x="455" y="184" width="64" height="24" rx="4" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="487" y="200" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">R1 (var)</text>
+
+          <!-- Wires to OTA 2 -->
+          <line x1="519" y1="152" x2="585" y2="152" stroke="var(--foreground)" stroke-width="2"/>
+          <line x1="519" y1="196" x2="585" y2="196" stroke="var(--foreground)" stroke-width="2"/>
+
+          <!-- OTA 2 -->
+          <polygon points="585,104 715,174 585,244" fill="var(--card)" stroke="var(--foreground)" stroke-width="2"/>
+          <text x="597" y="156" fill="var(--foreground)" font-size="14" font-family="monospace">-</text>
+          <text x="597" y="202" fill="var(--foreground)" font-size="14" font-family="monospace">+</text>
+          <text x="640" y="168" text-anchor="middle" fill="var(--foreground)" font-size="12" font-weight="bold">2-Stage</text>
+          <text x="640" y="185" text-anchor="middle" fill="var(--primary)" font-size="12" font-family="monospace">OTA 2</text>
+
+          <!-- Stage 2 Feedback -->
+          <line x1="552" y1="152" x2="552" y2="60" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <line x1="552" y1="60" x2="600" y2="60" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <rect x="600" y="45" width="90" height="30" rx="5" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2"/>
+          <text x="645" y="64" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">R2 || C2</text>
+          <line x1="690" y1="60" x2="748" y2="60" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <line x1="748" y1="60" x2="748" y2="152" stroke="var(--chart-2)" stroke-width="1.8"/>
+
+          <line x1="552" y1="196" x2="552" y2="290" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <line x1="552" y1="290" x2="600" y2="290" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <rect x="600" y="275" width="90" height="30" rx="5" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2"/>
+          <text x="645" y="294" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">R2 || C2</text>
+          <line x1="690" y1="290" x2="748" y2="290" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <line x1="748" y1="290" x2="748" y2="196" stroke="var(--chart-2)" stroke-width="1.8"/>
+
+          <!-- CMFB 2 badge -->
+          <rect x="603" y="246" width="84" height="22" rx="4" fill="var(--secondary)" stroke="var(--primary)" stroke-width="1.2"/>
+          <text x="645" y="261" text-anchor="middle" fill="var(--primary)" font-size="12" font-family="monospace">CMFB 2</text>
+
+          <!-- Final Outputs -->
+          <line x1="676" y1="152" x2="815" y2="152" stroke="var(--foreground)" stroke-width="2"/>
+          <line x1="676" y1="196" x2="815" y2="196" stroke="var(--foreground)" stroke-width="2"/>
+          <text x="826" y="156" fill="var(--foreground)" font-size="13" font-family="monospace">Vout-</text>
+          <text x="826" y="200" fill="var(--foreground)" font-size="13" font-family="monospace">Vout+</text>
+
+          <!-- Stage labels -->
+          <text x="290" y="24" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-family="monospace">STAGE 1 (10 / 20 / 30 dB)</text>
+          <text x="645" y="24" text-anchor="middle" fill="var(--muted-foreground)" font-size="12" font-family="monospace">STAGE 2 (10 / 20 / 30 dB)</text>
+        `;
+        document.getElementById('arch-notes').innerHTML = `
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)]"><div class="font-semibold text-[var(--primary)]">Grading Advantage</div><p class="mt-1 text-[var(--muted-foreground)]">Unlocks Step 3 (+5 extra points) for 25/20 max score.</p></div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)]"><div class="font-semibold text-[var(--primary)]">Linearity &amp; Swing</div><p class="mt-1 text-[var(--muted-foreground)]">Cancels even-order harmonics (HD2) and doubles differential output swing to 5.0 Vpp,diff.</p></div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)]"><div class="font-semibold text-[var(--primary)]">CMFB Requirement</div><p class="mt-1 text-[var(--muted-foreground)]">Needs single-stage CMFB OTA (10 dB, GBW &lt; 1 MHz, PM &gt; 60&deg;) regulating Vout,cm = 1.65 V.</p></div>
+        `;
+      } else {
+        svg.innerHTML = `
+          <text x="20" y="138" fill="var(--foreground)" font-size="13" font-family="monospace">Vin</text>
+          <line x1="56" y1="134" x2="100" y2="134" stroke="var(--foreground)" stroke-width="2"/>
+          <rect x="100" y="122" width="64" height="24" rx="4" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="132" y="138" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">R1 (var)</text>
+          <line x1="164" y1="134" x2="230" y2="134" stroke="var(--foreground)" stroke-width="2"/>
+
+          <polygon points="230,104 360,174 230,244" fill="var(--card)" stroke="var(--foreground)" stroke-width="2"/>
+          <text x="242" y="140" fill="var(--foreground)" font-size="14" font-family="monospace">-</text>
+          <text x="242" y="218" fill="var(--foreground)" font-size="14" font-family="monospace">+</text>
+          <text x="285" y="178" text-anchor="middle" fill="var(--primary)" font-size="12" font-family="monospace">OTA 1</text>
+
+          <line x1="230" y1="214" x2="180" y2="214" stroke="var(--foreground)" stroke-width="2"/>
+          <line x1="180" y1="214" x2="180" y2="262" stroke="var(--foreground)" stroke-width="2"/>
+          <circle cx="180" cy="278" r="16" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+          <text x="180" y="282" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">1.65V</text>
+
+          <line x1="196" y1="134" x2="196" y2="60" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <line x1="196" y1="60" x2="245" y2="60" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <rect x="245" y="45" width="90" height="30" rx="5" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2"/>
+          <text x="290" y="64" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">R2 || C2</text>
+          <line x1="335" y1="60" x2="392" y2="60" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <line x1="392" y1="60" x2="392" y2="174" stroke="var(--chart-2)" stroke-width="1.8"/>
+
+          <line x1="360" y1="174" x2="455" y2="174" stroke="var(--foreground)" stroke-width="2"/>
+          <rect x="455" y="162" width="64" height="24" rx="4" fill="var(--card)" stroke="var(--primary)" stroke-width="2"/>
+          <text x="487" y="178" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">R1 (var)</text>
+          <line x1="519" y1="174" x2="585" y2="174" stroke="var(--foreground)" stroke-width="2"/>
+
+          <polygon points="585,134 715,204 585,274" fill="var(--card)" stroke="var(--foreground)" stroke-width="2"/>
+          <text x="597" y="178" fill="var(--foreground)" font-size="14" font-family="monospace">-</text>
+          <text x="597" y="246" fill="var(--foreground)" font-size="14" font-family="monospace">+</text>
+          <text x="640" y="208" text-anchor="middle" fill="var(--primary)" font-size="12" font-family="monospace">OTA 2</text>
+
+          <line x1="585" y1="244" x2="535" y2="244" stroke="var(--foreground)" stroke-width="2"/>
+          <line x1="535" y1="244" x2="535" y2="282" stroke="var(--foreground)" stroke-width="2"/>
+          <circle cx="535" cy="298" r="16" fill="var(--card)" stroke="var(--primary)" stroke-width="1.8"/>
+          <text x="535" y="302" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">1.65V</text>
+
+          <line x1="552" y1="174" x2="552" y2="80" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <line x1="552" y1="80" x2="600" y2="80" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <rect x="600" y="65" width="90" height="30" rx="5" fill="var(--card)" stroke="var(--chart-2)" stroke-width="2"/>
+          <text x="645" y="84" text-anchor="middle" fill="var(--foreground)" font-size="12" font-family="monospace">R2 || C2</text>
+          <line x1="690" y1="80" x2="748" y2="80" stroke="var(--chart-2)" stroke-width="1.8"/>
+          <line x1="748" y1="80" x2="748" y2="204" stroke="var(--chart-2)" stroke-width="1.8"/>
+
+          <line x1="715" y1="204" x2="815" y2="204" stroke="var(--foreground)" stroke-width="2"/>
+          <text x="826" y="208" fill="var(--foreground)" font-size="13" font-family="monospace">Vout</text>
+        `;
+        document.getElementById('arch-notes').innerHTML = `
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)]"><div class="font-semibold">Simpler Build</div><p class="mt-1 text-[var(--muted-foreground)]">No CMFB needed; non-inverting terminal tied directly to VCM = 1.65 V.</p></div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)]"><div class="font-semibold text-[var(--warning)]">Grading Trade-off</div><p class="mt-1 text-[var(--muted-foreground)]">Capped at 20/20 points (forfeits the +5 extra bonus points).</p></div>
+          <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)]"><div class="font-semibold">Linearity</div><p class="mt-1 text-[var(--muted-foreground)]">Even-order harmonics are not cancelled by symmetry; relies purely on loop gain.</p></div>
+        `;
+      }
+    }
+
+    function updateCalc() {
+      const r2k = parseFloat(document.getElementById('r2-slider').value);
+      const avdB = parseFloat(document.getElementById('av-slider').value);
+      document.getElementById('r2-label').textContent = r2k + ' kΩ';
+      document.getElementById('av-label').textContent = avdB + ' dB';
+
+      const r2 = r2k * 1e3;
+      const avLin = Math.pow(10, avdB / 20);
+      const c2_1stg_fF = (1 / (2 * Math.PI * r2 * 20e6)) * 1e15;
+      const f2stg = 20e6 / Math.sqrt(Math.SQRT2 - 1); // 31.075 MHz
+      const c2_2stg_fF = (1 / (2 * Math.PI * r2 * f2stg)) * 1e15;
+      const r1min_k = r2k / Math.pow(10, 30 / 20);
+      const worstGainErrPct = (1 / (1 + avLin / (1 + Math.pow(10, 30 / 20)))) * 100;
+
+      document.getElementById('calc-kpis').innerHTML = `
+        <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)]">
+          <div class="text-xs text-[var(--muted-foreground)]">C<sub>2</sub> (1-Stage 20 MHz)</div>
+          <div class="text-lg font-bold font-mono mt-0.5">${c2_1stg_fF.toFixed(1)} fF</div>
+        </div>
+        <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)]">
+          <div class="text-xs text-[var(--muted-foreground)]">C<sub>2</sub> (2-Stage 31.1 MHz)</div>
+          <div class="text-lg font-bold font-mono mt-0.5 text-[var(--primary)]">${c2_2stg_fF.toFixed(1)} fF</div>
+        </div>
+        <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)]">
+          <div class="text-xs text-[var(--muted-foreground)]">Min R<sub>1</sub> (at 30 dB/stg)</div>
+          <div class="text-lg font-bold font-mono mt-0.5">${r1min_k.toFixed(2)} k&Omega;</div>
+        </div>
+        <div class="p-3 rounded-lg border border-[var(--border)] bg-[var(--content)]">
+          <div class="text-xs text-[var(--muted-foreground)]">Per-Stage DC Err (30 dB)</div>
+          <div class="text-lg font-bold font-mono mt-0.5 ${worstGainErrPct < 1 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${worstGainErrPct.toFixed(2)}%</div>
+        </div>
+      `;
+
+      const configs = [
+        { tot: 20, s1: 10, s2: 10 },
+        { tot: 30, s1: 20, s2: 10 },
+        { tot: 40, s1: 20, s2: 20 },
+        { tot: 50, s1: 30, s2: 20 },
+        { tot: 60, s1: 30, s2: 30 }
+      ];
+
+      document.getElementById('calc-tbody').innerHTML = configs.map(c => {
+        const g1 = Math.pow(10, c.s1 / 20);
+        const g2 = Math.pow(10, c.s2 / 20);
+        const r1_1 = r2k / g1;
+        const r1_2 = r2k / g2;
+        const load1 = (r2k * r1_2) / (r2k + r1_2);
+        const err1 = 1 / (1 + avLin / (1 + g1));
+        const err2 = 1 / (1 + avLin / (1 + g2));
+        const totalErrPct = (1 - (1 - err1) * (1 - err2)) * 100;
+        return `
+          <tr>
+            <td class="py-2 px-3 font-semibold">${c.tot} dB</td>
+            <td class="py-2 px-3">${c.s1} dB</td>
+            <td class="py-2 px-3">${c.s2} dB</td>
+            <td class="py-2 px-3">${r1_1.toFixed(2)} k&Omega;</td>
+            <td class="py-2 px-3">${r1_2.toFixed(2)} k&Omega;</td>
+            <td class="py-2 px-3">${load1.toFixed(2)} k&Omega;</td>
+            <td class="py-2 px-3 ${totalErrPct < 1 ? 'text-[var(--success)]' : 'text-[var(--warning)]'}">${totalErrPct.toFixed(2)}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTraps() {
+      document.getElementById('traps-grid').innerHTML = TRAPS.map(t => `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold">${t.title}</h3>
+            <span class="text-xs font-mono px-2 py-0.5 rounded ${
+              t.severity === 'HIGH' ? 'bg-[var(--error)] text-white' :
+              t.severity === 'MEDIUM' ? 'bg-[var(--warning)] text-black' :
+              'bg-[var(--secondary)] text-[var(--secondary-foreground)]'
+            }">${t.severity}</span>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${t.desc}</p>
+          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+            <span class="font-mono font-semibold text-[var(--success)]">MITIGATION: </span>${t.fix}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    renderSteps();
+    setArch('diff');
+    updateCalc();
+    renderTraps();
+    setTab('roadmap');
+  </script>
+</body>
+</html>

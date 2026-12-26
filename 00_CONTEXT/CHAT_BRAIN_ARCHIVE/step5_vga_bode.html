@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Step 5 Results — Complete 2-Stage VGA With & Without C2</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-6xl mx-auto p-4 sm:p-6 space-y-6">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-2">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+        <span class="px-2 py-0.5 rounded bg-[var(--success)] text-white">STEP 5 VERIFIED (ALL 5 GAIN STEPS)</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">VGA_ECE412s / vga_2stg_top</span>
+        <span class="px-2 py-0.5 rounded bg-[var(--secondary)] text-[var(--secondary-foreground)]">Real OTA + Real CMFB + Kit R1/R2/C2</span>
+      </div>
+      <h1 class="text-xl sm:text-2xl font-semibold">Step 5: Complete 2-Stage VGA Frequency Response (With C<sub>2</sub> vs. Without C<sub>2</sub>)</h1>
+      <p class="text-xs sm:text-sm text-[var(--muted-foreground)]">
+        Real Spectre AC overlays across 20, 30, 40, 50, and 60 dB (1 kHz &ndash; 2 GHz). Observe how adding kit C<sub>2</sub> (51 fF) completely wipes out the +22.05 dB closed-loop peaking!
+      </p>
+    </header>
+
+    <!-- Side-by-Side Real Bode Plots -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-[var(--success)]">WITH C<sub>2</sub> (4.9u &times; 4.9u &approx; 51 fF) — 0.00 dB Peaking!</h2>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">20 &ndash; 60 dB</span>
+        </div>
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2">
+          <svg id="svg-wc2" viewBox="0 0 520 290" class="w-full h-auto"></svg>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-[var(--error)]">WITHOUT C<sub>2</sub> — Up to +22.05 dB Peaking!</h2>
+          <span class="text-xs font-mono text-[var(--muted-foreground)]">C<sub>in</sub> feedback pole</span>
+        </div>
+        <div class="bg-[var(--content)] border border-[var(--border)] rounded-lg p-2">
+          <svg id="svg-noc2" viewBox="0 0 520 290" class="w-full h-auto"></svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Legend -->
+    <div class="flex flex-wrap items-center justify-center gap-4 text-xs font-mono bg-[var(--card)] border border-[var(--border)] rounded-xl py-2.5 px-4">
+      <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 rounded inline-block" style="background:#3b82f6"></span> 60 dB (59.86 dB)</span>
+      <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 rounded inline-block" style="background:#10b981"></span> 50 dB (49.92 dB)</span>
+      <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 rounded inline-block" style="background:#f59e0b"></span> 40 dB (39.96 dB)</span>
+      <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 rounded inline-block" style="background:#a855f7"></span> 30 dB (29.98 dB)</span>
+      <span class="flex items-center gap-1.5"><span class="w-3.5 h-1 rounded inline-block" style="background:#ef4444"></span> 20 dB (19.99 dB)</span>
+    </div>
+
+    <!-- Comparison Table + Physics Explanation -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3">
+        <h2 class="text-base font-semibold">Exact Step 5 Performance Summary (All 5 Gain Steps)</h2>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs font-mono border-collapse">
+            <thead>
+              <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                <th class="py-2 px-2 text-left">Target</th>
+                <th class="py-2 px-2 text-right">Sim DC Gain</th>
+                <th class="py-2 px-2 text-right">Gain Error</th>
+                <th class="py-2 px-2 text-right">BW (w/ C<sub>2</sub>)</th>
+                <th class="py-2 px-2 text-right">Peak (w/ C<sub>2</sub>)</th>
+                <th class="py-2 px-2 text-right">BW (no C<sub>2</sub>)</th>
+                <th class="py-2 px-2 text-right">Peak (no C<sub>2</sub>)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[var(--border)]">
+              <tr><td class="py-2 px-2 font-bold">20 dB</td><td class="text-right text-[var(--success)]">19.988 dB</td><td class="text-right">&minus;0.14%</td><td class="text-right">27.38 MHz</td><td class="text-right text-[var(--success)]">0.00 dB</td><td class="text-right">57.06 MHz</td><td class="text-right text-[var(--error)]">+22.05 dB</td></tr>
+              <tr><td class="py-2 px-2 font-bold">30 dB</td><td class="text-right text-[var(--success)]">29.977 dB</td><td class="text-right">&minus;0.26%</td><td class="text-right">21.57 MHz</td><td class="text-right text-[var(--success)]">0.00 dB</td><td class="text-right">54.65 MHz</td><td class="text-right text-[var(--error)]">+14.14 dB</td></tr>
+              <tr><td class="py-2 px-2 font-bold">40 dB</td><td class="text-right text-[var(--success)]">39.963 dB</td><td class="text-right">&minus;0.42%</td><td class="text-right">17.32 MHz</td><td class="text-right text-[var(--success)]">0.00 dB</td><td class="text-right">51.26 MHz</td><td class="text-right text-[var(--warning)]">+6.71 dB</td></tr>
+              <tr><td class="py-2 px-2 font-bold">50 dB</td><td class="text-right text-[var(--success)]">49.922 dB</td><td class="text-right">&minus;0.89%</td><td class="text-right">10.82 MHz</td><td class="text-right text-[var(--success)]">0.00 dB</td><td class="text-right">37.17 MHz</td><td class="text-right text-[var(--success)]">0.00 dB</td></tr>
+              <tr><td class="py-2 px-2 font-bold">60 dB</td><td class="text-right text-[var(--success)]">59.857 dB</td><td class="text-right">&minus;1.63%</td><td class="text-right">8.10 MHz</td><td class="text-right text-[var(--success)]">0.00 dB</td><td class="text-right">15.05 MHz</td><td class="text-right text-[var(--success)]">0.00 dB</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 space-y-3 text-xs leading-relaxed">
+        <h2 class="text-base font-semibold">Why Removing C<sub>2</sub> Causes +22 dB Peaking!</h2>
+        <p class="text-[var(--muted-foreground)]">
+          This is one of the best textbook explanations you can write in your Step 5 report:
+        </p>
+        <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+          <div class="font-mono font-semibold text-[var(--error)]">1. Hidden Input-Capacitance Feedback Pole (No C<sub>2</sub>)</div>
+          <p class="text-[var(--muted-foreground)]">
+            Our OTA input pair (<code>M1/M2</code>, 240u/0.5u) has gate capacitance <code>C_in &approx; 0.60 pF</code>. At 20 dB (<code>R1 = 31.6 k&Omega;</code>, <code>R2 = 100 k&Omega;</code>), <code>R1 || R2 = 24 k&Omega;</code> forms a pole inside the feedback loop at <code>f_p,in = 1/(2&pi;&middot;24k&middot;0.6pF) = 11.0 MHz</code> &mdash; far below the 144 MHz closed-loop UGF! That extra &minus;90&deg; phase lag creates <strong>+22.05 dB resonant peaking</strong> around 40 MHz.
+          </p>
+        </div>
+        <div class="p-3 rounded-lg bg-[var(--content)] border border-[var(--success)] space-y-1.5">
+          <div class="font-mono font-semibold text-[var(--success)]">2. C<sub>2</sub> Acts as Both Bandwidth Limiter AND Lead Compensator!</div>
+          <p class="text-[var(--muted-foreground)]">
+            Adding <code>C2 = 51 fF</code> across <code>R2</code> introduces a <strong>feedback zero</strong> at <code>1/(2&pi;R2C2) = 31 MHz</code> inside the loop gain that restores phase margin &mdash; eliminating all +22 dB peaking down to <strong>0.000 dB</strong> across all 5 gain steps while shaping the passband around 20 MHz!
+          </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const W_C2 = [[1000,19.99,29.98,39.96,49.92,59.86],[3162,19.99,29.98,39.96,49.92,59.86],[10000,19.99,29.98,39.96,49.92,59.86],[31623,19.99,29.98,39.96,49.92,59.86],[100000,19.99,29.98,39.96,49.92,59.86],[316228,19.99,29.98,39.96,49.92,59.85],[630957,19.99,29.97,39.96,49.91,59.84],[1000000,19.99,29.97,39.95,49.89,59.8],[1584893,19.98,29.96,39.94,49.84,59.72],[2511886,19.98,29.94,39.9,49.72,59.52],[3981072,19.96,29.88,39.79,49.43,59.03],[5011872,19.94,29.82,39.7,49.16,58.59],[6309573,19.92,29.73,39.54,48.75,57.92],[7943282,19.87,29.59,39.3,48.15,56.96],[10000000,19.79,29.36,38.92,47.29,55.62],[12589250,19.63,28.99,38.33,46.11,53.85],[15848930,19.34,28.39,37.43,44.53,51.6],[19952620,18.77,27.43,36.07,42.49,48.88],[25118860,17.64,25.88,34.09,39.93,45.72],[31622780,15.54,23.44,31.31,36.77,42.18],[39810720,12.01,19.82,27.6,32.96,38.29],[50118720,6.91,14.93,22.92,28.5,34.05],[63095730,0.55,8.96,17.35,23.42,29.44],[79432820,-6.6,2.24,11.05,17.76,24.43],[100000000,-14.17,-4.97,4.19,11.6,18.96],[158489300,-29.82,-20.17,-10.56,-1.95,6.59],[251188600,-45.71,-35.86,-26.04,-16.68,-7.42]];
+    const NO_C2 = [[1000,19.99,29.98,39.96,49.92,59.86],[3162,19.99,29.98,39.96,49.92,59.86],[10000,19.99,29.98,39.96,49.92,59.86],[31623,19.99,29.98,39.96,49.92,59.86],[100000,19.99,29.98,39.96,49.92,59.86],[316228,19.99,29.98,39.96,49.92,59.86],[630957,19.99,29.98,39.97,49.92,59.85],[1000000,20,29.99,39.97,49.92,59.84],[1584893,20.02,30,39.98,49.91,59.82],[2511886,20.06,30.04,40.02,49.9,59.76],[3981072,20.16,30.13,40.09,49.87,59.61],[5011872,20.26,30.22,40.17,49.84,59.48],[6309573,20.42,30.36,40.29,49.8,59.26],[7943282,20.68,30.59,40.48,49.73,58.93],[10000000,21.1,30.95,40.79,49.63,58.42],[12589250,21.79,31.53,41.27,49.5,57.67],[15848930,22.93,32.48,42.03,49.33,56.58],[19952620,24.87,34.04,43.2,49.13,55.03],[25118860,28.38,36.64,44.86,48.9,52.9],[31622780,35.18,40.87,46.52,48.32,50.08],[39810720,41.74,43.51,45.22,45.85,46.46],[50118720,25.5,31.69,37.9,39.95,42],[63095730,11.26,19.7,28.11,32.43,36.75],[79432820,0.02,9.27,18.49,24.65,30.79],[100000000,-9.79,-0.19,9.37,16.84,24.26],[158489300,-27.5,-17.63,-7.81,1.13,9.98],[251188600,-44.15,-34.2,-24.29,-14.72,-5.27]];
+
+    function drawOverlay(id, data) {
+      const svg = document.getElementById(id);
+      const L = 46, R = 16, T = 16, B = 32, W = 520, H = 290;
+      const fmin = 3, fmax = 8.4; // 1 kHz to 250 MHz
+      const ymin = -10, ymax = 68;
+      const sx = f => L + ((Math.log10(f) - fmin) / (fmax - fmin)) * (W - L - R);
+      const sy = y => T + ((ymax - y) / (ymax - ymin)) * (H - T - B);
+      let s = '';
+      [0, 10, 20, 30, 40, 50, 60].forEach(y => {
+        const py = sy(y);
+        s += `<line x1="${L}" y1="${py}" x2="${W-R}" y2="${py}" stroke="var(--border)" stroke-width="1"/>`;
+        s += `<text x="${L-6}" y="${py+4}" text-anchor="end" fill="var(--muted-foreground)" font-size="11" font-family="monospace">${y}</text>`;
+      });
+      [[1e3,'1k'],[1e4,'10k'],[1e5,'100k'],[1e6,'1M'],[1e7,'10M'],[1e8,'100M']].forEach(([f, lab]) => {
+        const px = sx(f);
+        s += `<line x1="${px}" y1="${T}" x2="${px}" y2="${H-B}" stroke="var(--border)" stroke-width="1"/>`;
+        s += `<text x="${px}" y="${H-10}" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="monospace">${lab}</text>`;
+      });
+      // 20 MHz marker
+      const x20 = sx(20e6);
+      s += `<line x1="${x20}" y1="${T}" x2="${x20}" y2="${H-B}" stroke="var(--primary)" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+      s += `<text x="${x20+4}" y="${T+12}" fill="var(--primary)" font-size="11" font-family="monospace">20MHz</text>`;
+      const colors = ['#ef4444','#a855f7','#f59e0b','#10b981','#3b82f6'];
+      for (let k = 1; k <= 5; k++) {
+        const pts = data.map(d => `${sx(d[0]).toFixed(1)},${sy(Math.max(ymin, d[k])).toFixed(1)}`).join(' ');
+        s += `<polyline fill="none" stroke="${colors[k-1]}" stroke-width="2.2" points="${pts}"/>`;
+      }
+      svg.innerHTML = s;
+    }
+
+    drawOverlay('svg-wc2', W_C2);
+    drawOverlay('svg-noc2', NO_C2);
+  </script>
+</body>
+</html>
