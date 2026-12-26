@@ -44,13 +44,16 @@ If you are opening this repository in **Antigravity** (or onboarding as a teamma
 
 ## Repository Contents
 
-- **Cadence Virtuoso Library (`VGA_ECE412s`):**
+- **Cadence Virtuoso Library (`VGA_ECE412s` — latest synced from VM):**
   - Unpacked library: [`02_DESIGN/CADENCE_LIB/VGA_ECE412s/`](02_DESIGN/CADENCE_LIB/VGA_ECE412s/)
   - Submission archive: [`06_DELIVERABLES/VGA_ECE412s_Cadence_Library.zip`](06_DELIVERABLES/VGA_ECE412s_Cadence_Library.zip)
-  - Cells included (`0 errors` in `schCheck`): `ota_2stg_diff`, `cmfb_ota_1stg`, `ota_2stg_full`, `vga_2stg_top` (all with schematics & symbols) + 3 ready-to-run ADE XL testbenches (`tb_vga_2stg`, `tb_ota_openloop`, `tb_cmfb_standalone`).
+  - Cells included (`0 errors` in `schCheck`): `ota_2stg_diff`, `cmfb_ota_1stg`, `ota_2stg_full`, `vga_2stg_top` (all with schematics & symbols) + 3 ready-to-run ADE XL testbenches with saved `adexl` views (`tb_vga_2stg`, `tb_ota_openloop`, `tb_cmfb_standalone`).
+  - **ADE XL Outputs Import CSVs:** [`03_SIMULATION_DATA/TESTBENCHES_AND_SCRIPTS/`](03_SIMULATION_DATA/TESTBENCHES_AND_SCRIPTS/) (`tb_vga_2stg_adexl_outputs.csv`, `tb_ota_openloop_adexl_outputs.csv`, `tb_cmfb_standalone_adexl_outputs.csv`).
   - **ADE XL Model Sections Required:** `/home/centos/tsmc65nm/models/spectre/crn65gplus_2d5_lk_v1d0.scs` with sections `tt_33`, `tt_res`, `tt_mim`.
-- **Raw Spectre CSV Data:** [`03_SIMULATION_DATA/RAW_EXPORTS/`](03_SIMULATION_DATA/RAW_EXPORTS/) (all 21 V3-Final & characterization CSVs)
-- **MATLAB 300-DPI Plotting Script:** [`04_MATLAB_AND_SCRIPTS/MATLAB/plot_all_vga_report_figures.m`](04_MATLAB_AND_SCRIPTS/MATLAB/plot_all_vga_report_figures.m)
-- **300-DPI Report Figures (`PNG` + `.fig`):** [`06_DELIVERABLES/FIGURES/`](06_DELIVERABLES/FIGURES/) (`Fig1`–`Fig8`)
-- **Report Sections (`Aol`/`Acl` Definitions):** [`06_DELIVERABLES/LATEX_SECTIONS/sec_aol_acl_definitions.md`](06_DELIVERABLES/LATEX_SECTIONS/sec_aol_acl_definitions.md)
+- **LaTeX Reports (`.tex` + MiKTeX XeLaTeX `.pdf`):**
+  - Formal Submission Report (11 pages): [`06_DELIVERABLES/LATEX_SECTIONS/VGA_ECE412s_Formal_Report.pdf`](06_DELIVERABLES/LATEX_SECTIONS/VGA_ECE412s_Formal_Report.pdf) ([`.tex`](06_DELIVERABLES/LATEX_SECTIONS/VGA_ECE412s_Formal_Report.tex))
+  - Detailed Design Calculations & Root-Cause Guide (13 pages): [`06_DELIVERABLES/LATEX_SECTIONS/VGA_ECE412s_Detailed_Design_Guide.pdf`](06_DELIVERABLES/LATEX_SECTIONS/VGA_ECE412s_Detailed_Design_Guide.pdf) ([`.tex`](06_DELIVERABLES/LATEX_SECTIONS/VGA_ECE412s_Detailed_Design_Guide.tex))
+- **Cadence Virtuoso / ADE XL / ViVA Screenshots:** [`screens/`](screens/) (all 23 captures including annotated DCOP schematics & all-green ADE XL tables)
+- **Raw Spectre CSV Data:** [`03_SIMULATION_DATA/RAW_EXPORTS/`](03_SIMULATION_DATA/RAW_EXPORTS/)
+- **MATLAB 300-DPI Plotting Scripts & Figures:** [`04_MATLAB_AND_SCRIPTS/MATLAB/`](04_MATLAB_AND_SCRIPTS/MATLAB/) & [`06_DELIVERABLES/FIGURES/`](06_DELIVERABLES/FIGURES/) (`Fig1`–`Fig8`, `Fig6B`, `Fig6C`)
 - **Course Specification PDF:** [`Project_ECE412s_Fall_2026_VGA_Design.pdf`](Project_ECE412s_Fall_2026_VGA_Design.pdf)

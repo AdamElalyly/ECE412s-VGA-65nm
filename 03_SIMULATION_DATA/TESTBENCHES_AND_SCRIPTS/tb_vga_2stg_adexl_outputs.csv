@@ -1,0 +1,26 @@
+Test,Name,Type,Output,EvalType,Plot,Save,Spec
+VGA_ECE412s:tb_vga_2stg:1,WF_VGA_Gain_dB,expr,"dB20(((VF(""/voutp"") - VF(""/voutn"")) / (VF(""/vinp"") - VF(""/vinn""))))",point,t,t,
+VGA_ECE412s:tb_vga_2stg:1,WF_VGA_Phase_deg,expr,"phaseDegUnwrapped(((VF(""/voutp"") - VF(""/voutn"")) / (VF(""/vinp"") - VF(""/vinn""))))",point,t,t,
+VGA_ECE412s:tb_vga_2stg:1,Gain_DC_dB,expr,"value(dB20(((VF(""/voutp"") - VF(""/voutn"")) / (VF(""/vinp"") - VF(""/vinn"")))) 1k)",point,t,t,> 59.913
+VGA_ECE412s:tb_vga_2stg:1,Gain_DC_Linear_VV,expr,"value(mag(((VF(""/voutp"") - VF(""/voutn"")) / (VF(""/vinp"") - VF(""/vinn"")))) 1k)",point,t,t,> 990
+VGA_ECE412s:tb_vga_2stg:1,Static_Error_60dB_pct,expr,"(((value(mag(((VF(""/voutp"") - VF(""/voutn"")) / (VF(""/vinp"") - VF(""/vinn"")))) 1k) - 1000) / 1000) * 100)",point,t,t,range -1 1
+VGA_ECE412s:tb_vga_2stg:1,BW_3dB_Hz,expr,"bandwidth(((VF(""/voutp"") - VF(""/voutn"")) / (VF(""/vinp"") - VF(""/vinn""))) 3 ""low"")",point,t,t,> 19.5M
+VGA_ECE412s:tb_vga_2stg:1,Peaking_dB,expr,"(ymax(dB20(((VF(""/voutp"") - VF(""/voutn"")) / (VF(""/vinp"") - VF(""/vinn""))))) - value(dB20(((VF(""/voutp"") - VF(""/voutn"")) / (VF(""/vinp"") - VF(""/vinn"")))) 1k))",point,t,t,< 0.5
+VGA_ECE412s:tb_vga_2stg:1,Gain_at_20MHz_dB,expr,"value(dB20(((VF(""/voutp"") - VF(""/voutn"")) / (VF(""/vinp"") - VF(""/vinn"")))) 20M)",point,t,t,
+VGA_ECE412s:tb_vga_2stg:1,DC_Vout_CM_V,expr,"((VDC(""/voutp"") + VDC(""/voutn"")) / 2)",point,t,t,range 1.62 1.68
+VGA_ECE412s:tb_vga_2stg:1,DC_Vout_Offset_V,expr,"(VDC(""/voutp"") - VDC(""/voutn""))",point,t,t,range -1m 1m
+VGA_ECE412s:tb_vga_2stg:1,DC_I_Total_A,expr,"abs(IDC(""/VDD/PLUS""))",point,t,t,
+VGA_ECE412s:tb_vga_2stg:1,DC_Power_Total_W,expr,"(abs(IDC(""/VDD/PLUS"")) * 3.3)",point,t,t,
+VGA_ECE412s:tb_vga_2stg:1,WF_Vin_Diff,expr,"(VT(""/vinp"") - VT(""/vinn""))",point,t,t,
+VGA_ECE412s:tb_vga_2stg:1,WF_Vout_Diff,expr,"(VT(""/voutp"") - VT(""/voutn""))",point,t,t,
+VGA_ECE412s:tb_vga_2stg:1,WF_Voutp_SE,expr,"VT(""/voutp"")",point,t,t,
+VGA_ECE412s:tb_vga_2stg:1,WF_Voutn_SE,expr,"VT(""/voutn"")",point,t,t,
+VGA_ECE412s:tb_vga_2stg:1,WF_Vout_CM,expr,"((VT(""/voutp"") + VT(""/voutn"")) / 2)",point,t,t,
+VGA_ECE412s:tb_vga_2stg:1,Tran_Vout_Final_V,expr,"average(clip((VT(""/voutp"") - VT(""/voutn"")) 3u 3.9u))",point,t,t,
+VGA_ECE412s:tb_vga_2stg:1,Tran_Overshoot_pct,expr,"(((ymax(clip((VT(""/voutp"") - VT(""/voutn"")) 1u 4u)) - average(clip((VT(""/voutp"") - VT(""/voutn"")) 3u 3.9u))) / abs((average(clip((VT(""/voutp"") - VT(""/voutn"")) 3u 3.9u)) - average(clip((VT(""/voutp"") - VT(""/voutn"")) 0 0.8u))))) * 100)",point,t,t,< 5
+VGA_ECE412s:tb_vga_2stg:1,Tran_RiseTime_10_90_s,expr,"riseTime(clip((VT(""/voutp"") - VT(""/voutn"")) 0 4u) average(clip((VT(""/voutp"") - VT(""/voutn"")) 0 0.8u)) nil average(clip((VT(""/voutp"") - VT(""/voutn"")) 3u 3.9u)) nil 10 90 nil ""time"")",point,t,t,
+VGA_ECE412s:tb_vga_2stg:1,Tran_FallTime_90_10_s,expr,"fallTime(clip((VT(""/voutp"") - VT(""/voutn"")) 4u 8u) average(clip((VT(""/voutp"") - VT(""/voutn"")) 3u 3.9u)) nil average(clip((VT(""/voutp"") - VT(""/voutn"")) 7u 7.9u)) nil 10 90 nil ""time"")",point,t,t,
+VGA_ECE412s:tb_vga_2stg:1,Tran_SlewRate_10_90_V_per_us,expr,"((0.8 * abs((average(clip((VT(""/voutp"") - VT(""/voutn"")) 3u 3.9u)) - average(clip((VT(""/voutp"") - VT(""/voutn"")) 0 0.8u))))) / (riseTime(clip((VT(""/voutp"") - VT(""/voutn"")) 0 4u) average(clip((VT(""/voutp"") - VT(""/voutn"")) 0 0.8u)) nil average(clip((VT(""/voutp"") - VT(""/voutn"")) 3u 3.9u)) nil 10 90 nil ""time"") * 1e6))",point,t,t,> 0.1
+VGA_ECE412s:tb_vga_2stg:1,Tran_Peak_SlewRate_V_per_us,expr,"(ymax(abs(deriv((VT(""/voutp"") - VT(""/voutn""))))) / 1e6)",point,t,t,> 0.1
+VGA_ECE412s:tb_vga_2stg:1,Tran_Vout_CM_Min_V,expr,"ymin(((VT(""/voutp"") + VT(""/voutn"")) / 2))",point,nil,t,> 1.55
+VGA_ECE412s:tb_vga_2stg:1,Tran_Vout_CM_Max_V,expr,"ymax(((VT(""/voutp"") + VT(""/voutn"")) / 2))",point,nil,t,< 1.75

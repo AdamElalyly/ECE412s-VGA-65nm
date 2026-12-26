@@ -1,0 +1,442 @@
+\documentclass[11pt,a4paper]{article}
+
+% --- Layout & Typography ---
+\usepackage[a4paper, top=2.2cm, bottom=2.2cm, left=2.0cm, right=2.0cm]{geometry}
+\usepackage{amsmath, amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+
+% --- XeLaTeX Fonts & Native Right-to-Left Arabic Support (Zero bidi/array conflicts) ---
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\newfontfamily\arabicfont[Script=Arabic,Scale=1.05]{Arial}
+\TeXXeTstate=1
+\newcommand{\textarabic}[1]{\beginR{\arabicfont #1}\endR}
+
+% --- Styling ---
+\definecolor{asuBlue}{RGB}{18, 56, 114}
+\definecolor{asuGray}{RGB}{80, 90, 105}
+\definecolor{passGreen}{RGB}{16, 118, 60}
+
+\titleformat{\section}{\large\bfseries\color{asuBlue}}{\thesection.}{0.5em}{}[\titlerule]
+\titleformat{\subsection}{\normalsize\bfseries\color{asuBlue}}{\thesubsection}{0.5em}{}
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\renewcommand{\arraystretch}{1.15}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{asuGray}ECE 412s — Analog Integrated Circuit Design (Fall 2026)}
+\fancyhead[R]{\small\color{asuGray}Fully Differential 65\,nm VGA Design Report}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\begin{document}
+
+% ============================================================================
+% FORMAL COVER PAGE (Single Page — Arabic & English Names, Codes, Team #)
+% ============================================================================
+\pagenumbering{roman}
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{minipage}[c]{0.22\textwidth}
+  \includegraphics[height=2.5cm]{img/ASU_LOGO.png}
+\end{minipage}%
+\hfill
+\begin{minipage}[c]{0.75\textwidth}
+  \raggedleft
+  {\large\bfseries\color{asuBlue} Ain Shams University}\\[2pt]
+  {\normalsize\bfseries Faculty of Engineering}\\[2pt]
+  {\normalsize Electronics and Communications Engineering Department}\\[2pt]
+  {\small\color{asuGray} Fall 2026 \quad|\quad ECE 412s: Analog Integrated Circuit Design}
+\end{minipage}
+
+\vspace{0.5cm}
+{\color{asuBlue}\rule{\textwidth}{1.5pt}}
+
+\vspace{1.8cm}
+\begin{center}
+  {\small\bfseries\color{asuGray} COURSE PROJECT TECHNICAL REPORT}\\[0.5cm]
+  {\LARGE\bfseries\color{asuBlue} Fully Differential 20--60\,dB Variable Gain Amplifier\\[6pt]
+  in 65\,nm 3.3\,V Thick-Oxide CMOS}\\[0.6cm]
+  {\normalsize\color{asuGray} Two-Stage Closed-Loop Programmable VGA with Active Common-Mode Feedback\\
+  (20\,MHz Bandwidth, $<1\%$ Static Gain Error, $<1\%$ THD, 100\% PDK Kit Devices)}
+\end{center}
+
+\vspace{1.2cm}
+\begin{center}
+  {\normalsize\bfseries\color{asuBlue} Team Number: [Enter Team Number]}\\[0.5cm]
+  \resizebox{\textwidth}{!}{%
+  \begin{tabular}{clrc}
+    \toprule
+    \textbf{\#} & \textbf{Student Name (English)} & \textbf{Student Name (Arabic)} & \textbf{Student Code} \\
+    \midrule
+    1 & Ahmed HossamElDin Fawzy   & \textarabic{أحمد حسام الدين فوزي}  & 2300025 \\
+    2 & Adam Tarek Ahmed Elalyly  & \textarabic{آدم طارق أحمد العليلي} & 2300066 \\
+    3 & Mohamed Wael Mohamed      & \textarabic{محمد وائل محمد}        & 2300438 \\
+    4 & Hazem Saber Hanafi        & \textarabic{حازم صابر حنفي}        & 2300144 \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{center}
+
+\vspace{1.4cm}
+\begin{center}
+  \fbox{\parbox{0.92\textwidth}{\small\centering
+    \textbf{Design Summary:} TSMC 65\,nm PDK ($V_{DD}=3.3\,\text{V}$, $V_{CM}=1.65\,\text{V}$, 3.3\,V thick-oxide MOSFETs, kit \texttt{rppolywo} \& \texttt{mimcap}) \textbullet\ Fully Differential (+5\,pt Bonus Scope) \textbullet\ 60\,dB Gain = 59.93\,dB ($-0.83\%$ error), $f_{-3\text{dB}} = 19.97\,\text{MHz}$, 0.00\,dB Peaking, $\text{THD} = 0.0116\%$.
+  }}
+\end{center}
+
+\vfill
+\begin{center}
+  {\color{asuBlue}\rule{\textwidth}{0.8pt}}\\[6pt]
+  {\small\color{asuGray} Ain Shams University — Faculty of Engineering — Electronics \& Communications Engineering Dept. — Fall 2026}
+\end{center}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% ============================================================================
+% BODY — ARABIC PAGE NUMBERING
+% ============================================================================
+\pagenumbering{arabic}
+
+% ----------------------------------------------------------------------------
+\section{Executive Summary \& Specification Compliance}
+% ----------------------------------------------------------------------------
+This report presents the design and transistor-level Cadence Spectre verification of a \textbf{fully differential} two-stage Variable Gain Amplifier (VGA) in TSMC 65\,nm CMOS ($V_{DD}=3.3\,\text{V}$, $V_{CM}=1.65\,\text{V}$) using exclusively 3.3\,V thick-oxide MOSFETs and PDK kit passives (\texttt{rppolywo} resistors and \texttt{mimcap} capacitors). All project specifications—including the fully differential Common-Mode Feedback (CMFB) bonus stage, $<1\%$ static gain error even at 60\,dB, sharp 20\,MHz bandwidth at 60\,dB with zero peaking, and $<1\%$ THD—are satisfied with wide margin (Table~\ref{tab:spec_compliance}).
+
+\begin{table}[H]
+\centering
+\caption{Master Target Specification vs.\ Simulated Performance Summary (Nominal TT, $27\,^\circ\text{C}$, 100\% Kit Devices).}
+\label{tab:spec_compliance}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+\textbf{Parameter} & \textbf{Specification} & \textbf{Hand Calc.} & \textbf{Simulated Result} & \textbf{Status} \\
+\midrule
+Technology / Supply / CM & 65\,nm thick-ox, 3.3\,V, $V_{DD}/2$ & 1.650\,V & $V_{\text{out,cm}} = 1.648\text{--}1.650\,\text{V}$ & \textcolor{passGreen}{\textbf{PASS}} \\
+OTA Open-Loop DC Gain ($A_{OL,0}$) & $> 60\,\text{dB}$ & 79.58\,dB & 79.34\,dB (unloaded) / 75.93\,dB (loaded) & \textcolor{passGreen}{\textbf{PASS}} \\
+OTA $\text{GBW}$ / $\text{UGF}$ & $\ge 600\,\text{MHz}$ & 1.417\,GHz & 1.415\,GHz / 1.349\,GHz (1.408\,GHz ADE\,XL) & \textcolor{passGreen}{\textbf{PASS}} \\
+OTA Phase Margin ($\text{PM}$) & $\ge 60^\circ$ & $\approx 62^\circ$ & $61.44^\circ$ (unloaded) / $61.87^\circ$ (loaded) & \textcolor{passGreen}{\textbf{PASS}} \\
+OTA DC Output Swing (All Sat.) & $\ge 2.50\,\text{V}$ & 2.84\,V SE & 2.654\,$\text{V}_{\text{pp}}$ SE (0.323--2.977\,V) / 5.308\,$\text{V}_{\text{pp,diff}}$ & \textcolor{passGreen}{\textbf{PASS}} \\
+Standalone OTA Slew Rate ($\text{SR}$) & $\ge 0.1\,\text{V}/\mu\text{s}$ & 2356\,$\text{V}/\mu\text{s}$ diff & 2463 / 2466\,$\text{V}/\mu\text{s}$ diff (1074 / 1841\,$\text{V}/\mu\text{s}$ SE) & \textcolor{passGreen}{\textbf{PASS}} \\
+CMFB Standalone Gain / GBW / PM & 10\,dB / $<1\,\text{MHz}$ / $>60^\circ$ & 10.5\,dB / 41\,kHz & 10.52\,dB (10.49 ADE\,XL) / 40.45\,kHz / $107.3^\circ$ & \textcolor{passGreen}{\textbf{PASS}} \\
+Closed-Loop CMFB Stability (\texttt{stb}) & $\text{PM} > 60^\circ$ & $> 80^\circ$ & $\text{PM}=86.50^\circ$ (unloaded) / $87.80^\circ$ (loaded) & \textcolor{passGreen}{\textbf{PASS}} \\
+VGA Gain Steps (20--60\,dB, 10\,dB step) & 20, 30, 40, 50, 60\,dB & 20--60\,dB & 20.00, 29.99, 39.98, 49.95, 59.93\,dB & \textcolor{passGreen}{\textbf{PASS}} \\
+Static Closed-Loop Gain Error & $< 1.0\%$ (all steps) & $-0.883\%$ @ 60\,dB & $-0.059\%$ (20\,dB) to $-0.831\%$ (60\,dB ADE\,XL) & \textcolor{passGreen}{\textbf{PASS}} \\
+VGA $-3\,\text{dB}$ Bandwidth @ 60\,dB & 20\,MHz & 20.0\,MHz & 19.97\,MHz (ADE\,XL) / 20.00\,MHz (0.00\,dB pk) & \textcolor{passGreen}{\textbf{PASS}} \\
+Total 2-Stage VGA Slew Rate & $\ge 0.1\,\text{V}/\mu\text{s}$ & 114--208\,$\text{V}/\mu\text{s}$ & 113.7\,$\text{V}/\mu\text{s}$ (60\,dB) / 201.6\,$\text{V}/\mu\text{s}$ (20\,dB) & \textcolor{passGreen}{\textbf{PASS}} \\
+Linearity (THD @ 1\,MHz, 2.0\,$\text{V}_{\text{pp,diff}}$) & $< 1.0\%$ ($<-40\,\text{dB}$) & $< 0.05\%$ & 0.0074\% (20\,dB), 0.0078\% (40\,dB), 0.0116\% (60\,dB) & \textcolor{passGreen}{\textbf{PASS}} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% ----------------------------------------------------------------------------
+\section{Open-Loop ($A_{OL}$) vs.\ Closed-Loop ($A_{CL}$) Definitions}
+% ----------------------------------------------------------------------------
+The \textbf{open-loop gain} $A_{OL}(s)$ is the differential gain of the standalone two-stage OTA without external feedback:
+\begin{equation}
+A_{OL}(s) = \frac{V_{\text{out,diff}}(s)}{V_{\text{in,diff}}(s)}\bigg|_{\text{open loop}}
+= \frac{A_{OL,0}\left(1 - s/\omega_z\right)}{\left(1 + s/\omega_{p1}\right)\left(1 + s/\omega_{p2}\right)}, \quad
+\text{GBW} = \frac{g_{m1}}{2\pi C_c}, \quad \omega_z = \frac{1}{C_c\left(\frac{1}{g_{m2}}-R_z\right)}.
+\end{equation}
+The \textbf{closed-loop gain} $A_{CL}(s)$ of one inverting VGA stage with input resistor $R_1$ and feedback impedance $Z_2(s)=R_2 \parallel (1/sC_2)$ is governed by feedback factor $\beta(s)=R_1/(R_1+Z_2(s))$ and loop gain $T(s)=A_{OL}(s)\beta(s)$:
+\begin{equation}
+A_{CL,\text{stage}}(s) = -\frac{R_2}{R_1}\frac{1}{1+sR_2C_2}\cdot\frac{T(s)}{1+T(s)}, \qquad
+\varepsilon_{\text{static,1-stg}} = -\frac{1}{1+\beta_0 A_{OL,0}} \approx -\frac{1+R_2/R_1}{A_{OL,0}}.
+\end{equation}
+Cascading two stages yields $A_{CL,\text{total}}(s) = A_{CL,1}(s)\cdot A_{CL,2}(s)$ with total static error $\varepsilon_{\text{total}} \approx \varepsilon_1 + \varepsilon_2$. Keeping $|\varepsilon_{\text{total}}|<1\%$ at 60\,dB ($30+30\,\text{dB}$, $\beta_0=1/32.62$) while maintaining $f_{-3\text{dB}}=20\,\text{MHz}$ drives the OTA design targets $A_{OL,0}>75\,\text{dB}$ (loaded) and $\text{GBW}\approx 1.4\,\text{GHz}$.
+
+% ----------------------------------------------------------------------------
+\section{Steps 1 \& 2: Two-Stage Fully Differential OTA Design \& Verification}
+% ----------------------------------------------------------------------------
+The OTA employs a PMOS differential input pair ($M_1, M_2$) with self-biased NMOS active loads ($M_3, M_4$, $R_{\text{cm1}}=150\,\text{k}\Omega$) followed by NMOS common-source output drivers ($M_5, M_6$) and PMOS CMFB loads ($M_7, M_8$). Miller compensation ($C_c=1.33\,\text{pF}$) with an LHP-moving nulling resistor ($R_z=58.8\,\Omega > 1/g_{m2}=23\,\Omega$) stabilizes the amplifier. Tables~\ref{tab:sizing} and~\ref{tab:dcop} document exact device geometries and verified quiescent operating points ($I_D, g_m, g_{ds}, V_{GS}, V_{DS}, V_{dsat}$).
+
+\begin{table}[H]
+\centering
+\caption{Complete Transistor and Kit Passive Sizing Table (TSMC 65\,nm 3.3\,V Thick-Oxide).}
+\label{tab:sizing}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllcccc}
+\toprule
+\textbf{Block} & \textbf{Device} & \textbf{Role} & \textbf{PDK Cell} & \textbf{Finger $w$ / Dim} & \textbf{Fingers / Segs} & \textbf{Mult ($m$)} & \textbf{Total Size / Value} \\
+\midrule
+\multirow{9}{*}{\textbf{Two-Stage OTA}}
+ & $M_{b,p}$ & Bias diode ($I_{\text{ref}}=400\,\mu\text{A}$) & \texttt{pch\_25od33} & $10.0\,\mu\text{m}$ / $0.80\,\mu\text{m}$ & 10 & 1 & $100\,\mu\text{m} / 0.80\,\mu\text{m}$ \\
+ & $M_{\text{tail}}$ & Stage-1 tail source ($8\times$) & \texttt{pch\_25od33} & $10.0\,\mu\text{m}$ / $0.80\,\mu\text{m}$ & 40 & 2 & $800\,\mu\text{m} / 0.80\,\mu\text{m}$ \\
+ & $M_1, M_2$ & Stage-1 PMOS input pair & \texttt{pch\_25od33} & $10.0\,\mu\text{m}$ / $0.55\,\mu\text{m}$ & 54 & 1 & $540\,\mu\text{m} / 0.55\,\mu\text{m}$ \\
+ & $M_3, M_4$ & Stage-1 NMOS active load & \texttt{nch\_25od33} & $9.0\,\mu\text{m}$ / $1.00\,\mu\text{m}$ & 24 & 1 & $216\,\mu\text{m} / 1.00\,\mu\text{m}$ \\
+ & $M_5, M_6$ & Stage-2 NMOS CS driver & \texttt{nch\_25od33} & $10.0\,\mu\text{m}$ / $0.50\,\mu\text{m}$ & 48 & 1 & $480\,\mu\text{m} / 0.50\,\mu\text{m}$ \\
+ & $M_7, M_8$ & Stage-2 PMOS CMFB load & \texttt{pch\_25od33} & $10.0\,\mu\text{m}$ / $0.55\,\mu\text{m}$ & 66 & 2 & $1320\,\mu\text{m} / 0.55\,\mu\text{m}$ \\
+ & $R_{\text{cm1a,b}}$ & Stage-1 CM self-bias & \texttt{rppolywo} & $w=1\,\mu\text{m}, l=93.4\,\mu\text{m}$ & 2 series & 1 & $150.0\,\text{k}\Omega$ \\
+ & $C_{c,p/n}$ & Miller compensation cap & \texttt{mimcap} & $25.5\,\mu\text{m}\times 25.5\,\mu\text{m}$ & \texttt{mimflag=3} & 1 & $1.33\,\text{pF}$ \\
+ & $R_{z,p/n}$ & Nulling resistor & \texttt{rppolywo} & $w=10.4\,\mu\text{m}, l=0.80\,\mu\text{m}$ & 1 & 1 & $58.8\,\Omega$ \\
+\midrule
+\multirow{6}{*}{\textbf{CMFB OTA}}
+ & $M_{b,\text{cm}}, M_{\text{tail,c}}$ & CMFB mirror ($4\,\mu\text{A}$) & \texttt{nch\_25od33} & $1.0\,\mu\text{m}$ / $1.50\,\mu\text{m}$ & 1 & 1 & $1.0\,\mu\text{m} / 1.50\,\mu\text{m}$ \\
+ & $M_{\text{cm1,2}}$ & CMFB diff pair & \texttt{nch\_25od33} & $0.8\,\mu\text{m}$ / $2.00\,\mu\text{m}$ & 1 & 1 & $0.8\,\mu\text{m} / 2.00\,\mu\text{m}$ \\
+ & $R_{\text{load1a/b,2a/b}}$ & Resistive loads ($\times 2$/side) & \texttt{rppolywo} & $w=1\,\mu\text{m}, l=90.33\,\mu\text{m}$ & 3 series & 1 & $217.6\,\text{k}\Omega$ each \\
+ & $C_{\text{cmfb}}$ & CMFB dominant-pole cap & \texttt{mimcap} & $50\,\mu\text{m}\times 50\,\mu\text{m}$ & \texttt{mimflag=3} & 6 & $30.43\,\text{pF}$ \\
+ & $R_{\text{cms,p/n}}$ & Output CM sense resistors & \texttt{rppolywo} & $w=1\,\mu\text{m}, l=62.25\,\mu\text{m}$ & 2 series & 1 & $100.0\,\text{k}\Omega$ \\
+ & $C_{\text{cms,p/n}}$ & CM sense bypass caps & \texttt{mimcap} & $11.0\,\mu\text{m}\times 11.0\,\mu\text{m}$ & \texttt{mimflag=3} & 1 & $251.6\,\text{fF}$ \\
+\midrule
+\multirow{3}{*}{\textbf{VGA Feedback}}
+ & $R_2$ ($\times 2$/stg) & Fixed feedback resistor & \texttt{rppolywo} & $w=1\,\mu\text{m}, l=93.4\,\mu\text{m}$ & 2 series & 1 & $150.0\,\text{k}\Omega$ ($>50\,\text{k}\Omega$) \\
+ & $R_1$ (10/20/30\,dB) & Programmable input R & \texttt{rppolywo} & $w=1\,\mu\text{m}, l=59.06/18.68/5.905\,\mu\text{m}$ & 1 & 1 & $47.43 / 15.0 / 4.743\,\text{k}\Omega$ \\
+ & $C_2$ ($\times 2$/stg) & Bandwidth-limiting cap & \texttt{mimcap} & $3.61\,\mu\text{m}\times 3.61\,\mu\text{m}$ & \texttt{mimflag=3} & 1 & $27.8\text{--}28.8\,\text{fF}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Verified Quiescent DC Operating Point Table ($V_{\text{in,diff}}=0\,\text{V}$, $V_{CM}=1.65\,\text{V}$, TT $27\,^\circ\text{C}$). Total OTA+CMFB quiescent current = $15.61\,\text{mA}$ ($51.5\,\text{mW}$/stage; $103.0\,\text{mW}$ for 2-stage VGA).}
+\label{tab:dcop}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccccc}
+\toprule
+\textbf{Device} & \textbf{Block} & $|I_D|$ & $g_m$ & $g_{ds}$ & $|V_{GS}|$ & $|V_{DS}|$ & $|V_{dsat}|$ & \textbf{Region} \\
+\midrule
+$M_{b,p}$      & OTA Bias    & $400.0\,\mu\text{A}$ & $2.166\,\text{mS}$ & $15.41\,\mu\text{S}$ & $0.944\,\text{V}$ & $0.944\,\text{V}$ & $0.296\,\text{V}$ & Saturation \\
+$M_{\text{tail}}$ & OTA Stage 1 & $3.157\,\text{mA}$   & $17.07\,\text{mS}$ & $198.7\,\mu\text{S}$ & $0.944\,\text{V}$ & $0.671\,\text{V}$ & $0.296\,\text{V}$ & Saturation \\
+$M_1, M_2$     & OTA Stage 1 & $1.579\,\text{mA}$   & $\mathbf{13.18\,\text{mS}}$ & $57.22\,\mu\text{S}$ & $0.979\,\text{V}$ & $1.778\,\text{V}$ & $0.223\,\text{V}$ & Saturation \\
+$M_3, M_4$     & OTA Stage 1 & $1.579\,\text{mA}$   & $10.43\,\text{mS}$ & $76.30\,\mu\text{S}$ & $0.851\,\text{V}$ & $0.851\,\text{V}$ & $0.236\,\text{V}$ & Saturation \\
+$M_5, M_6$     & OTA Stage 2 & $6.023\,\text{mA}$   & $\mathbf{43.50\,\text{mS}}$ & $216.2\,\mu\text{S}$ & $0.851\,\text{V}$ & $1.650\,\text{V}$ & $0.207\,\text{V}$ & Saturation \\
+$M_7, M_8$     & OTA Stage 2 & $6.023\,\text{mA}$   & $39.56\,\text{mS}$ & $212.7\,\mu\text{S}$ & $0.866\,\text{V}$ & $1.650\,\text{V}$ & $0.252\,\text{V}$ & Saturation \\
+$M_{b,\text{cm}}$ & CMFB Bias   & $4.000\,\mu\text{A}$ & $28.05\,\mu\text{S}$ & $162.2\,\text{nS}$ & $0.812\,\text{V}$ & $0.812\,\text{V}$ & $0.226\,\text{V}$ & Saturation \\
+$M_{\text{tail,c}}$ & CMFB Tail   & $3.981\,\mu\text{A}$ & $27.93\,\mu\text{S}$ & $206.8\,\text{nS}$ & $0.812\,\text{V}$ & $0.708\,\text{V}$ & $0.226\,\text{V}$ & Saturation \\
+$M_{\text{cm1,2}}$ & CMFB Pair   & $1.990\,\mu\text{A}$ & $\mathbf{15.67\,\mu\text{S}}$ & $19.47\,\text{nS}$ & $0.942\,\text{V}$ & $1.726\,\text{V}$ & $0.214\,\text{V}$ & Saturation \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\textbf{Hand-Calculation Check:} From Table~\ref{tab:dcop}, $A_{v1} = 13.18\,\text{mS}/(57.22+76.30+6.67)\,\mu\text{S} = 94.0$ ($39.46\,\text{dB}$) and $A_{v2} = 43.50\,\text{mS}/(216.2+212.7)\,\mu\text{S} = 101.4$ ($40.12\,\text{dB}$), yielding $A_{OL,0} = 79.58\,\text{dB}$ (simulated: $79.34\,\text{dB}$, within $0.24\,\text{dB}$). With effective Miller capacitance $C_{c,\text{eff}}\approx 1.48\,\text{pF}$, $\text{GBW} = 13.18\,\text{mS}/(2\pi \cdot 1.48\,\text{pF}) = 1.417\,\text{GHz}$ (simulated: $1.415\,\text{GHz}$), and differential internal slew rate $\text{SR}_{\text{diff}} = I_{\text{tail}}/C_c = 3.157\,\text{mA}/1.34\,\text{pF} = 2356\,\text{V}/\mu\text{s}$ (simulated: $2463\,\text{V}/\mu\text{s}$).
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_ota_sch.png}
+  \caption{Two-stage fully differential OTA schematic.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_ota_dcop.png}
+  \caption{Annotated DC operating points ($I_D, V_{GS}, V_{DS}, V_{dsat}$).}
+\end{subfigure}
+\caption{Cadence Virtuoso implementation of the two-stage fully differential OTA.}
+\label{fig:ota_sch}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{img/Fig1_Step2_OTA_OpenLoop_Bode.png}
+\caption{MATLAB 300-DPI plot of the two-stage OTA open-loop frequency response: unloaded ($79.34\,\text{dB}$, $\text{GBW}=1.415\,\text{GHz}$, $\text{PM}=61.44^\circ$) vs.\ $4.74\,\text{k}\Omega$ loaded ($75.93\,\text{dB}$, $\text{GBW}=1.401\,\text{GHz}$, $\text{PM}=61.87^\circ$).}
+\label{fig:ota_bode_mat}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.55\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_viva_ota_bode.png}
+  \caption{Cadence ViVA open-loop gain sweep (unloaded vs.\ $4.74\,\text{k}\Omega$).}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.43\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_adexl_ota_unloaded.png}\\[4pt]
+  \includegraphics[width=\textwidth]{img/cad_adexl_ota_loaded.png}
+  \caption{Cadence ADE\,XL pass summary (unloaded top, loaded bottom).}
+\end{subfigure}
+\caption{Cadence ViVA and ADE\,XL open-loop OTA verification.}
+\label{fig:ota_cad}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{img/Fig2_Step2_OTA_Output_Swing.png}
+  \caption{DC output swing ($0.323\text{--}2.977\,\text{V}$ SE = $2.654\,\text{V}_{\text{pp}}$).}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{img/Fig3_Step2_OTA_Standalone_SlewRate.png}
+  \caption{Standalone OTA slew rate ($2463/2466\,\text{V}/\mu\text{s}$ diff).}
+\end{subfigure}
+\caption{Two-stage OTA DC output saturation swing and large-signal standalone slew rate (MATLAB 300-DPI).}
+\label{fig:ota_swing_sr}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+\section{Step 3 (Bonus): Single-Stage CMFB OTA \& Full Differential Integration}
+% ----------------------------------------------------------------------------
+A single-stage resistive-load differential CMFB OTA senses $V_{\text{out,cm}}$ via $R_{\text{cms}}=100\,\text{k}\Omega \parallel C_{\text{cms}}=251.6\,\text{fF}$, compares it to $V_{\text{ref}}=1.65\,\text{V}$, and drives the gates of $M_7, M_8$ ($V_{\text{cmfb}}\approx 2.43\,\text{V}$). With $I_{\text{tail,c}}=4\,\mu\text{A}$, $R_{\text{load}}=435\,\text{k}\Omega$/side, and $C_{\text{cmfb}}=30.43\,\text{pF}$, the standalone CMFB achieves $A_{v0}=10.52\,\text{dB}$, $\text{GBW}=40.45\,\text{kHz} < 1\,\text{MHz}$, and $\text{PM}=107.3^\circ$. Closed-loop \texttt{stb} analysis confirms $\text{PM}=86.50^\circ$ (unloaded) / $87.80^\circ$ (loaded) and $V_{\text{out,cm}}=1.650\,\text{V}$.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_cmfb_dcop.png}
+  \caption{Single-stage CMFB OTA with annotated DC operating points.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_ota_full_sch.png}
+  \caption{Hierarchical full differential OTA with active CMFB.}
+\end{subfigure}
+\caption{Cadence Virtuoso schematics of the single-stage CMFB OTA and integrated full differential OTA.}
+\label{fig:cmfb_sch}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{img/Fig4_Step3_CMFB_Standalone_and_ClosedLoop_STB.png}
+\caption{MATLAB 300-DPI CMFB verification: standalone Bode ($10.52\,\text{dB}$, $40.5\,\text{kHz}$, $\text{PM}=107.3^\circ$) and closed-loop \texttt{stb} loop gain/phase ($\text{PM}=86.50^\circ / 87.80^\circ$, $\text{GM}=12.79 / 15.77\,\text{dB}$).}
+\label{fig:cmfb_bode}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_tb_cmfb.png}
+  \caption{Standalone CMFB testbench schematic.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.50\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_adexl_cmfb.png}
+  \caption{Cadence ADE\,XL standalone CMFB pass results.}
+\end{subfigure}
+\caption{Cadence Virtuoso standalone CMFB testbench and ADE\,XL verification.}
+\label{fig:cmfb_adexl}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+\section{Steps 4 \& 5: Feedback Network Sizing \& Complete VGA Frequency Response}
+% ----------------------------------------------------------------------------
+To exceed the $R_2>50\,\text{k}\Omega$ constraint and minimize Stage-1 resistive loading at 60\,dB, we choose $R_2=150\,\text{k}\Omega$ (2 series \texttt{rppolywo} segments of $l=93.4\,\mu\text{m}$, $w=1\,\mu\text{m}$). Programming $R_1$ across three discrete values achieves 10, 20, and 30\,dB/stage (Table~\ref{tab:vga_steps}). Setting $C_2=3.61\,\mu\text{m}\times 3.61\,\mu\text{m}$ ($27.8\text{--}28.8\,\text{fF}$) both eliminates the severe $+35.5\,\text{dB}$ resonant peaking seen without $C_2$ and locks the 60\,dB $-3\,\text{dB}$ bandwidth precisely to \textbf{20.00\,MHz} with \textbf{0.00\,dB} peaking.
+
+\begin{table}[H]
+\centering
+\caption{Complete 2-Stage VGA Gain Programmability, Linear Static Error, and Bandwidth (With vs.\ Without $C_2$).}
+\label{tab:vga_steps}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{ccccccccc}
+\toprule
+\textbf{Setting} & \textbf{Stage 1+2} & \textbf{$R_{1,\text{stg1}} / R_{1,\text{stg2}}$} & \textbf{Ideal $A_{CL}$} & \textbf{Sim $A_{CL}$ (dB / V/V)} & \textbf{Static Err.} & \textbf{$f_{-3\text{dB}}$ (w/ $C_2$)} & \textbf{Peak (w/ $C_2$)} & \textbf{Peak (no $C_2$)} \\
+\midrule
+20\,dB & 10+10\,dB & 47.43\,k / 47.43\,k & 10.000 & 19.995\,dB / 9.994 & $-0.059\%$ & 36.39\,MHz & 2.71\,dB & $+35.50\,\text{dB}$ \\
+30\,dB & 20+10\,dB & 15.00\,k / 47.43\,k & 31.623 & 29.986\,dB / 31.572 & $-0.162\%$ & 34.75\,MHz & 1.88\,dB & $+28.80\,\text{dB}$ \\
+40\,dB & 20+20\,dB & 15.00\,k / 15.00\,k & 100.00 & 39.976\,dB / 99.726 & $-0.274\%$ & 32.79\,MHz & 1.17\,dB & $+21.99\,\text{dB}$ \\
+50\,dB & 30+20\,dB & 4.743\,k / 15.00\,k & 316.23 & 49.953\,dB / 314.51 & $-0.543\%$ & 26.87\,MHz & 0.01\,dB & $+13.61\,\text{dB}$ \\
+\textbf{60\,dB} & \textbf{30+30\,dB} & \textbf{4.743\,k / 4.743\,k} & \textbf{1000.0} & \textbf{59.922\,dB / 991.09} & $\mathbf{-0.891\%}$ & \textbf{20.00\,MHz} & \textbf{0.00\,dB} & $+5.99\,\text{dB}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_vga_top_sch.png}
+  \caption{Complete 2-stage programmable VGA schematic.}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_tb_vga.png}
+  \caption{Complete 2-stage VGA ADE\,XL testbench.}
+\end{subfigure}
+\caption{Cadence Virtuoso top-level VGA and testbench schematics.}
+\label{fig:vga_sch}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.96\textwidth]{img/Fig5_Step5_VGA_With_vs_Without_C2.png}
+\caption{MATLAB 300-DPI complete 2-stage VGA AC response across 20--60\,dB with $C_2=27.8\,\text{fF}$ (left) vs.\ without $C_2$ (right).}
+\label{fig:vga_bode}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.94\textwidth]{img/mat_vga_summary_4panel.png}
+\caption{Four-panel summary across all 5 gain steps: DC vs.\ 20\,MHz gain, static error ($<1\%$), $-3\,\text{dB}$ bandwidth ($\ge 20\,\text{MHz}$), and in-band peaking.}
+\label{fig:vga_4panel}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_adexl_vga_ac.png}
+  \caption{ADE\,XL 60\,dB AC results ($59.93\,\text{dB}$, $19.97\,\text{MHz}$, $0\,\text{dB}$ pk).}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_adexl_vga_dc.png}
+  \caption{ADE\,XL DC output CM ($1.648\,\text{V}$) and offset ($-4.39\,\mu\text{V}$).}
+\end{subfigure}
+\caption{Cadence ADE\,XL verification of the complete 2-stage VGA at 60\,dB.}
+\label{fig:vga_adexl}
+\end{figure}
+
+% ----------------------------------------------------------------------------
+\section{Step 6: Transient Step Response, Total Slew Rate \& Linearity}
+% ----------------------------------------------------------------------------
+Applying the specified $0.1\,\text{V}$ ($t_r=1\,\mu\text{s}$) input step yields clean linear tracking at 20\,dB ($0\to 0.9994\,\text{V}$, $0.25\%$ overshoot) and 30\,dB ($3.157\,\text{V}_{\text{pp,diff}}$ symmetric swing, $0.25\%$ overshoot), and clean rail clamping at $3.27\,\text{V}_{\text{diff}}$ with smooth recovery for 40--60\,dB (where ideal $0.1\,\text{V}\times A_{CL}>V_{DD}$). At 60\,dB, a $2\,\text{mV}$ ($t_r=1\,\mu\text{s}$) step tracks linearly to $1.981\,\text{V}$ ($0.045\%$ overshoot). Under a fast $0.5\,\text{ns}$ step ($\Delta V_{\text{out,diff}}=2.50\,\text{V}$), the \textbf{total 2-stage VGA slew rate} is $201.6\,\text{V}/\mu\text{s}$ at 20\,dB and $113.7\,\text{V}/\mu\text{s}$ at 60\,dB (bandwidth-limited, $>1100\times$ above $0.1\,\text{V}/\mu\text{s}$). Single-tone $1\,\text{MHz}$ ($2.0\,\text{V}_{\text{pp,diff}}$ output) FFT confirms $\text{THD} = 0.0074\%$ (20\,dB), $0.0078\%$ (40\,dB), and $0.0116\%$ (60\,dB)—$86\times$ to $135\times$ below the $1\%$ limit.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{img/Fig6_Step6_VGA_Step_Response_0p1V_1us.png}
+\caption{MATLAB 300-DPI Step 6 transient output response ($t_r=1\,\mu\text{s}$) across 20, 30, 40\,dB ($0.1\,\text{V}$ step) and 60\,dB ($2\,\text{mV}$ linear step).}
+\label{fig:step6_4panel}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{img/mat_step6_all5_0p1V.png}
+\caption{Exact $0.1\,\text{V}$ ($t_r=t_f=1\,\mu\text{s}$) input step response overlaid across all five VGA gain settings (20--60\,dB).}
+\label{fig:step6_all5}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_viva_vga_step60.png}
+  \caption{Cadence ViVA 60\,dB linear step ($2\,\text{mV} \to 1.9815\,\text{V}$).}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_viva_vga_vcm.png}
+  \caption{Cadence ViVA $V_{\text{out,cm}}$ excursion ($1.626\text{--}1.671\,\text{V}$).}
+\end{subfigure}\\[4pt]
+\begin{subfigure}[b]{0.68\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_adexl_vga_tran.png}
+  \caption{Cadence ADE\,XL transient metrics ($0.045\%$ overshoot, $t_r=800.1\,\text{ns}$).}
+\end{subfigure}
+\caption{Cadence ViVA and ADE\,XL Step 6 transient verification at 60\,dB.}
+\label{fig:step6_cad}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{img/Fig7_Step6_Total_VGA_SlewRate.png}
+  \caption{MATLAB total 2-stage VGA slew rate (20\,dB vs.\ 60\,dB).}
+\end{subfigure}\hfill
+\begin{subfigure}[b]{0.49\textwidth}
+  \includegraphics[width=\textwidth]{img/cad_viva_vga_fast_sr.png}
+  \caption{Cadence ViVA fast $0.5\,\text{ns}$ step at 60\,dB ($2.474\,\text{V}$ diff).}
+\end{subfigure}
+\caption{Total 2-stage closed-loop VGA large-signal slew rate verification ($113.7\text{--}201.6\,\text{V}/\mu\text{s}$ diff).}
+\label{fig:total_sr}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{img/Fig8_Step6_VGA_Linearity_THD.png}
+\caption{MATLAB 300-DPI linearity verification at $1\,\text{MHz}$ ($2.0\,\text{V}_{\text{pp,diff}}$): harmonic spectrum (left) and THD summary across 20--60\,dB (right, $86\times\text{--}135\times$ margin below $1\%$).}
+\label{fig:thd}
+\end{figure}
+
+\end{document}

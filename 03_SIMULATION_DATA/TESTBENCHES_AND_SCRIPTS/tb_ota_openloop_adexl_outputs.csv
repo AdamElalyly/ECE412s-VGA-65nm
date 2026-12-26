@@ -1,0 +1,16 @@
+Test,Name,Type,Output,EvalType,Plot,Save,Spec
+VGA_ECE412s:tb_ota_openloop:1,WF_OTA_Gain_dB,expr,"dB20(((VF(""/outp"") - VF(""/outn"")) / (VF(""/inp"") - VF(""/inn""))))",point,t,t,
+VGA_ECE412s:tb_ota_openloop:1,WF_OTA_Phase_deg,expr,"phaseDegUnwrapped(((VF(""/outp"") - VF(""/outn"")) / (VF(""/inp"") - VF(""/inn""))))",point,t,t,
+VGA_ECE412s:tb_ota_openloop:1,OTA_Av0_dB,expr,"value(dB20(((VF(""/outp"") - VF(""/outn"")) / (VF(""/inp"") - VF(""/inn"")))) 10)",point,t,t,> 60
+VGA_ECE412s:tb_ota_openloop:1,OTA_f3dB_Hz,expr,"bandwidth(((VF(""/outp"") - VF("/outn"")) / (VF(""/inp"") - VF("/inn""))) 3 ""low"")",point,t,t,
+VGA_ECE412s:tb_ota_openloop:1,OTA_UGF_Hz,expr,"cross(dB20(((VF(""/outp"") - VF(""/outn"")) / (VF(""/inp"") - VF("/inn"")))) 0 1 ""falling"" nil nil)",point,t,t,> 600M
+VGA_ECE412s:tb_ota_openloop:1,OTA_GBW_Hz,expr,"(value(mag(((VF(""/outp"") - VF(""/outn"")) / (VF(""/inp"") - VF("/inn"")))) 10) * bandwidth(((VF(""/outp"") - VF(""/outn"")) / (VF(""/inp"") - VF("/inn""))) 3 ""low""))",point,t,t,> 600M
+VGA_ECE412s:tb_ota_openloop:1,OTA_PM_deg,expr,"phaseMargin(((VF(""/outp"") - VF(""/outn"")) / (VF(""/inp"") - VF("/inn""))))",point,t,t,> 60
+VGA_ECE412s:tb_ota_openloop:1,DC_Vout_CM_V,expr,"((VDC(""/outp"") + VDC(""/outn"")) / 2)",point,t,t,range 1.62 1.68
+VGA_ECE412s:tb_ota_openloop:1,DC_I_OTA_A,expr,"abs(IDC(""/VDD/PLUS""))",point,t,t,
+VGA_ECE412s:tb_ota_openloop:1,DC_Power_OTA_W,expr,"(abs(IDC(""/VDD/PLUS"")) * 3.3)",point,t,t,
+VGA_ECE412s:tb_ota_openloop:1,WF_DC_Swing_Voutp,expr,"VS(""/outp"")",point,t,t,
+VGA_ECE412s:tb_ota_openloop:1,WF_DC_Swing_Voutn,expr,"VS(""/outn"")",point,t,t,
+VGA_ECE412s:tb_ota_openloop:1,WF_DC_Swing_Vcm,expr,"((VS(""/outp"") + VS(""/outn"")) / 2)",point,t,t,
+VGA_ECE412s:tb_ota_openloop:1,DC_Swing_SE_Vpp,expr,"(ymax(VS(""/outp"")) - ymin(VS(""/outp"")))",point,t,t,> 2.5
+VGA_ECE412s:tb_ota_openloop:1,DC_Swing_Diff_Vpp,expr,"(ymax((VS(""/outp"") - VS(""/outn""))) - ymin((VS(""/outp"") - VS(""/outn""))))",point,t,t,> 5.0

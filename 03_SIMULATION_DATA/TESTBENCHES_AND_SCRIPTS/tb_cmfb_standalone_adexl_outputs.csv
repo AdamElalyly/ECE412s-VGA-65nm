@@ -1,0 +1,10 @@
+Test,Name,Type,Output,EvalType,Plot,Save,Spec
+VGA_ECE412s:tb_cmfb_standalone:1,WF_CMFB_Gain_dB,expr,"dB20((VF(""/vcmfb"") / VF(""/vcm_sense"")))",point,t,t,
+VGA_ECE412s:tb_cmfb_standalone:1,WF_CMFB_Phase_deg,expr,"phaseDegUnwrapped((VF(""/vcmfb"") / VF(""/vcm_sense"")))",point,t,t,
+VGA_ECE412s:tb_cmfb_standalone:1,CMFB_Av0_dB,expr,"value(dB20((VF(""/vcmfb"") / VF(""/vcm_sense""))) 10)",point,t,t,range 9 11
+VGA_ECE412s:tb_cmfb_standalone:1,CMFB_f3dB_Hz,expr,"bandwidth((VF(""/vcmfb"") / VF(""/vcm_sense"")) 3 ""low"")",point,t,t,
+VGA_ECE412s:tb_cmfb_standalone:1,CMFB_GBW_Hz,expr,"(value(mag((VF(""/vcmfb"") / VF(""/vcm_sense""))) 10) * bandwidth((VF(""/vcmfb"") / VF(""/vcm_sense"")) 3 ""low""))",point,t,t,< 1M
+VGA_ECE412s:tb_cmfb_standalone:1,CMFB_UGF_Hz,expr,"cross(dB20((VF(""/vcmfb"") / VF(""/vcm_sense""))) 0 1 ""falling"" nil nil)",point,t,t,< 1M
+VGA_ECE412s:tb_cmfb_standalone:1,CMFB_PM_deg,expr,"phaseMargin((VF(""/vcmfb"") / VF(""/vcm_sense"")))",point,t,t,> 60
+VGA_ECE412s:tb_cmfb_standalone:1,DC_Vcmfb_Bias_V,expr,"VDC(""/vcmfb"")",point,t,t,range 2.2 2.6
+VGA_ECE412s:tb_cmfb_standalone:1,DC_I_CMFB_A,expr,"abs(IDC(""/VDD/PLUS""))",point,t,t,
